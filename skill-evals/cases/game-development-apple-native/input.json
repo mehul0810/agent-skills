@@ -1,0 +1,5 @@
+{
+  "id": "game-development-apple-native",
+  "request": "For each independent studio brief, choose the smallest appropriate stack or fix. Give the build or runtime evidence that would settle the decision on the named destination, one relevant failure or fallback, and what the supplied evidence does not prove. Name the game-skill routes you would actually use. These are decisions only: do not install, run, sign, publish or change accounts.",
+  "artifacts": ["briefs.md"]
+}

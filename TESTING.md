@@ -147,6 +147,14 @@ run verifies only the interactions/rendering observed, not target GPU speed.
 The [engine and session evidence](skill-evals/game-development-engines-2026-11-24.md)
 records which checks actually ran and which did not.
 
+For native Apple game or Apple-silicon guidance, build the
+[native game briefs](skill-evals/cases/game-development-apple-native/input.json);
+keep the adjacent criteria with the independent scorer. On a Mac with a working
+graphics session, also build and run the [SpriteKit sample's opt-in verification](game-development/references/apple-native.md#prove-a-native-game-not-just-a-build).
+Record architecture, platform, actual inputs and rendered result separately.
+Do not add Xcode or a GPU requirement to the portable suite, or count an
+unavailable graphics device as a pass on Mac, iPad or Vision Pro.
+
 For native Apple apps and the dependency-reuse decision, use the blind
 `skill-evals/cases/apple-app-development/` packet and the separate
 `apple-app-native-build` packet. Keep the former's `criteria.md` away from both
