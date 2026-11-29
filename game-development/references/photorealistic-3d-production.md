@@ -4,7 +4,7 @@ Treat "AAA" as a quality target, not a renderer setting or a promise about team 
 
 ## Prove the engine path
 
-When a brief names an unfamiliar engine, a studio fork or a custom renderer, keep it unless a hard requirement rules it out. Identify the installed version/commit, renderer/backend, licenses, exporter, target build and applicable local examples or versioned first-party docs. Don't invent equivalent engine APIs. Start from a known-working project and map only what the hardest playable moment needs:
+When a brief names an unfamiliar engine, a studio fork or a custom renderer, keep it unless a hard requirement rules it out. Identify the installed version/commit, renderer/backend, licenses, exporter and target build. With no manual, trace a known working asset through the fork's importer, material binding and player build, or get that recipe from its maintainer; don't invent equivalent APIs. Start from a known-working project and map only what the hardest playable moment needs:
 
 | Capability | Cheapest useful probe in this engine |
 |---|---|
@@ -14,7 +14,7 @@ When a brief names an unfamiliar engine, a studio fork or a custom renderer, kee
 
 For an in-world control, attach picking and visual feedback to the same movable geometry or authored anchor. Test a front hit, a nearby miss and an attempted hit **through the back**; a screen-fixed button that happens to change the object isn't direct manipulation. A keyboard equivalent should drive the same game action. Repeat after camera travel or a resize.
 
-Classify the result: **works on this target**, **works with a tested fallback**, **unverified because a prerequisite is missing**, or **incompatible with a named requirement**. If an SDK/devkit is unavailable, deliver the portable work and a specific test for the missing target. If the engine truly cannot deliver the required view, propose the smallest change to scope, renderer or platform for approval; don't secretly change engine, sell a panorama as traversal, or claim a successful port.
+Classify the result: **works on this target**, **works with a tested fallback**, **unverified because a prerequisite is missing**, or **incompatible with a named requirement**. If a devkit is unavailable, still exercise the asset change, input and fallback in the available build of the same fork. Give the target owner the same route to run on the devkit; a handoff alone isn't a portable test. If the engine truly cannot deliver the required view, propose the smallest change to scope, renderer or platform for approval; don't secretly change engine, sell a panorama as traversal, or claim a successful port.
 
 ## Build one piece at shipping quality
 
@@ -33,4 +33,4 @@ Profile the clean target build on the same busy route: first visit and warm repe
 
 For a full-game handoff, track promised levels, progression, input/accessibility, save continuity where applicable, target builds and the weakest supported hardware. Carry forward a repeatable playable regression route per milestone. Deliver the playable entry and controls, source assets or provenance, package identity, outstanding content and untested targets. Distinguish a mechanics prototype, a reference-matched slice, a repeatable content pipeline and a finished game; none automatically proves the next.
 
-Write acceptance as a player action in a particular build, not "validate the pipeline." For example: in the delivered second area, intentionally miss the interaction, recover, change the world, leave and reload the checkpoint; show what persisted. When a visual or frame-budget tradeoff is necessary, name what the player must still see at the intended camera distance and real-world scale. This translates an art or performance decision into a regression someone else can actually replay.
+Write acceptance as a player action in a particular build, not "validate the pipeline." For example: in the delivered second area, intentionally miss the interaction, recover, change the world, leave and reload the checkpoint; show what persisted. When a character or prop moves incorrectly, compare one known dimension and the ground contacts in source units and in the player before adjusting animation; two auto-framed previews can hide a scale error. When trading quality for frame time, name what must still be readable from the player's camera.
