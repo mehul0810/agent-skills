@@ -164,6 +164,8 @@ the delivered game in the requested engine, including the wrong side and a wrong
 answer; inspect a close view and a traversal separately from frame-time evidence.
 Do not infer photorealism, other engine support or a shipped title from a passing
 mechanics test. Keep these hardware/asset-dependent checks out of the portable suite.
+The [worked verification and its two player views](skill-evals/game-development-photoreal-3d-2026-11-29.md)
+separate the blind build, directed art pass, real hardware and software-rendered import check.
 
 For native Apple apps and the dependency-reuse decision, use the blind
 `skill-evals/cases/apple-app-development/` packet and the separate
