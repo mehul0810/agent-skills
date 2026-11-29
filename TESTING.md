@@ -154,6 +154,7 @@ graphics session, also build and run the [SpriteKit sample's opt-in verification
 Record architecture, platform, actual inputs and rendered result separately.
 Do not add Xcode or a GPU requirement to the portable suite, or count an
 unavailable graphics device as a pass on Mac, iPad or Vision Pro.
+See the [native Apple game validation record](skill-evals/game-development-apple-native-2026-11-29.md) for the observed device and proof limits.
 
 For native Apple apps and the dependency-reuse decision, use the blind
 `skill-evals/cases/apple-app-development/` packet and the separate
