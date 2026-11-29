@@ -1,0 +1,5 @@
+{
+  "id": "game-development-free-3d",
+  "request": "Make a small playable conservation workshop called Air Check in the supplied PlayCanvas runtime. A visitor must move around a restored portable radio, discover the service-channel mark on the back, return to the front and tune the actual radio to finish. Make the setting and the radio read like real objects in daylight at normal player distance and close up. Include an incorrect attempt, recovery and a new round. The player should be able to see the back by changing position, not by switching pictures. Deliver a runnable local browser build with no remote dependencies and explain what was tested.",
+  "artifacts": ["kit.md"]
+}

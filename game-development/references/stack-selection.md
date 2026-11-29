@@ -4,6 +4,8 @@ Start with constraints that can eliminate a candidate: distribution (link, offli
 
 Record a compact decision: **requirement -> chosen stack -> why the nearest alternative loses -> cheapest test that could change the decision**. Include language, renderer, asset pipeline and only the services the game actually needs. If a stack is explicitly requested, honor it or explain the specific conflict; do not silently replace it. For a genuine unknown, state a provisional assumption and test it rather than producing an engine catalog.
 
+An engine missing from this table is not disqualified. For a 3D project, use the [engine capability test](photorealistic-3d-production.md#prove-the-engine-path): import, light, control and export the same small scene through the project's actual toolchain. A blocked SDK is not a failed engine. A verified 2D-only runtime is not a free-view 3D renderer.
+
 | Requirement that changes the decision | Candidate and tradeoff |
 |---|---|
 | Fixed-camera browser puzzle, limited download, no install | A DOM or Canvas 2D interaction over licensed photo plates or original prerenders can look photographic. Use a 2D framework such as [Phaser](https://docs.phaser.io/phaser/getting-started/what-is-phaser) if scene management, sprites or physics earn its cost. Flat plates cannot support arbitrary new views or relighting. |

@@ -156,6 +156,15 @@ Do not add Xcode or a GPU requirement to the portable suite, or count an
 unavailable graphics device as a pass on Mac, iPad or Vision Pro.
 See the [native Apple game validation record](skill-evals/game-development-apple-native-2026-11-29.md) for the observed device and proof limits.
 
+For engine-independent photorealistic 3D or AAA production changes, freeze the
+[production decisions](skill-evals/cases/game-development-photoreal/input.json)
+and the [free-view playable pilot](skill-evals/cases/game-development-free-3d/input.json).
+Supply the credited runtime/assets listed in the pilot, not its criteria. Test
+the delivered game in the requested engine, including the wrong side and a wrong
+answer; inspect a close view and a traversal separately from frame-time evidence.
+Do not infer photorealism, other engine support or a shipped title from a passing
+mechanics test. Keep these hardware/asset-dependent checks out of the portable suite.
+
 For native Apple apps and the dependency-reuse decision, use the blind
 `skill-evals/cases/apple-app-development/` packet and the separate
 `apple-app-native-build` packet. Keep the former's `criteria.md` away from both
