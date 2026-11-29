@@ -4,6 +4,8 @@ Start with an observable target, not the word "cinematic." Pick a real-world ref
 
 Choose how to **make the main subject**, not just which API will display it. For a fixed camera, use a cleared photo, an original lit render, or original generated artwork if appropriate. If assets must be procedural, bake a lit plate from geometry and material layers: give the casing thickness, let the contact shadow tighten at its base, and reflect the same light differently in glass, metal and worn paint. Keep moving parts, labels and hit areas separate; check their alignment at both ends of travel. Vector ticks over a convincing face can work; an entire scene made of outlined shapes, stock gradients and uniform noise often reads as a diagram. Inspect the exported frame at play size before accepting that choice.
 
+If an original-only brief supplies no artwork, use an available approved image tool to create the plate, or make an original shaded render locally. Produce the actual pixels in this pass, without generated labels, moving parts or duplicate needles baked into the image; composite those live. Don't choose a vector drawing merely to keep the file small: measure a compressed raster plus the controls. If the problem is in a navigable room instead, use real geometry and material/lighting inputs; an image of the whole room is not the fix.
+
 | If the scene reads as a toy | Change this first; judge it from the play camera |
 |---|---|
 | The room feels miniature; objects float | Set world units from a familiar dimension. Compare proportions, bevel widths, camera height, perspective and contact shadows at that scale. Align the visual surface with the collider; play the approach, not just the hero angle. |
