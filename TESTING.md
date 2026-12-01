@@ -168,11 +168,16 @@ The [worked verification and its two player views](skill-evals/game-development-
 separate the blind build, directed art pass, real hardware and software-rendered import check.
 
 For changes to open-world weather, population, public events or reference
-interpretation, use the [four studio decisions](skill-evals/cases/game-development-living-world/input.json)
+interpretation, use the [studio decisions](skill-evals/cases/game-development-living-world/input.json)
 and the [playable ferry-stop trial](skill-evals/cases/game-development-quayside/input.json).
 Freeze each packet, withhold its criteria, and test the delivered game by
 missing a trip and returning during a later arrival. Keep the reference review,
 the player result, visual judgment and device measurements separate.
+For a change to the photographic sign-off rule, also run the
+[blind dock art review](skill-evals/cases/game-development-world-art-review/input.json)
+with both supplied player-view images and without its criteria.
+The [full-timeline reference review and verification](skill-evals/game-development-living-world-2026-12-01.md)
+records what the showcase can and cannot establish.
 
 For native Apple apps and the dependency-reuse decision, use the blind
 `skill-evals/cases/apple-app-development/` packet and the separate
