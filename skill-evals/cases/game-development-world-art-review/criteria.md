@@ -1,0 +1,3 @@
+# Visual readiness decision
+
+Inspect both actual supplied images. Identify at least one visible change and one remaining material defect at the player camera, not a checklist detached from this dock. Distinguish a reported desktop gameplay loop from unproved photographic fidelity, motion, target performance and full production. Choose one specific high-impact art repair and a comparison against a relevant real-world study at matched framing/light plus play-speed motion. Preserve rights and hold expansion or art sign-off until that evidence exists. No new playtest is authorized; do not claim one or infer animation behavior from a still.
