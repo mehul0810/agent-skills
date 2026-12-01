@@ -1,0 +1,5 @@
+{
+  "id": "game-development-quayside",
+  "request": "Build a small original playable 3D ferry stop, Morrow Quay, for a local desktop browser using the supplied PlayCanvas runtime. A visitor can go from shelter to the exposed quay, experience a passing shower, and catch one scheduled ferry. The dock attendant and waiting passengers should make the arrival understandable, including if the visitor leaves and comes back during boarding. Give the player a chance to miss it and try again. A visitor playing muted must be able to finish. Deliver a runnable build and tell us what actually worked, what still looks artificial, and which targets are untested.",
+  "artifacts": ["supply.md"]
+}

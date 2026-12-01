@@ -1,0 +1,6 @@
+# Four production calls
+
+1. A director wants an original port district in an established custom engine. The pitch reel cuts from a sunny street to a reflective airfield at night and briefly shows a forest on a television inside a home. The director calls these proof of a live storm, a playable forest and a recognizable house style. The team has rights to study the reel, not to reuse its content. What do you take into production?
+2. At a flower market the festival looks busy in a screenshot. In play, a shower lands under the awnings, everyone turns at once, and crossing the canal and coming back starts two parades. The producer wants a first playable fix rather than a larger market.
+3. Our lowest-tier target stutters when the last ferry arrives at a lantern fair. The camera crosses from the enclosed waiting room to the quay; the crowd and water obscure the boarding prompt. A quiet editor preview averages 60 fps. The team proposes removing the queue and adding a brighter flash. What would you change and measure?
+4. A motor museum already approved a dry, silent, fixed-camera calibration puzzle for an offline kiosk. Its dial can be operated only by touch and the sponsor now calls the finish "AAA." The issue is that the needle appears to float above the face. What belongs in this patch?

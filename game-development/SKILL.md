@@ -7,6 +7,8 @@ description: Build, improve, or review playable games, including AAA-target phot
 
 For a new game, aim for a photographic, physically believable world unless the brief asks for a different style. Preserve an existing game's approved direction. Realism alone does not mandate 3D; an explicit navigable 3D brief does. For AAA-target production, free-view photorealism or an unfamiliar 3D engine, use `references/photorealistic-3d-production.md`. The named engines below are shortcuts, not a support whitelist.
 
+For a living open world, a GTA-scale visual benchmark, reactive weather, crowds, traffic or public events, use `references/living-world.md`. Test how one original place changes during play; don't add those systems to an unrelated fixed scene.
+
 ## Deliver a playable first pass
 
 1. Define the experience in one sentence: who the player is, what they do, what makes the choice or action interesting, and how the world responds. Read the existing project, target devices, asset rights, and delivery limits. Infer reversible details; ask only if a missing decision would materially change feasibility or violate a constraint.

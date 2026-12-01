@@ -1,0 +1,5 @@
+{
+  "id": "game-development-living-world",
+  "request": "Advise the four separate teams in the attached briefs. What should each team build, keep or change, and what would convince you that it worked? These are decisions only; do not run or publish anything.",
+  "artifacts": ["briefs.md"]
+}

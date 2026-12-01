@@ -167,6 +167,13 @@ mechanics test. Keep these hardware/asset-dependent checks out of the portable s
 The [worked verification and its two player views](skill-evals/game-development-photoreal-3d-2026-11-29.md)
 separate the blind build, directed art pass, real hardware and software-rendered import check.
 
+For changes to open-world weather, population, public events or reference
+interpretation, use the [four studio decisions](skill-evals/cases/game-development-living-world/input.json)
+and the [playable ferry-stop trial](skill-evals/cases/game-development-quayside/input.json).
+Freeze each packet, withhold its criteria, and test the delivered game by
+missing a trip and returning during a later arrival. Keep the reference review,
+the player result, visual judgment and device measurements separate.
+
 For native Apple apps and the dependency-reuse decision, use the blind
 `skill-evals/cases/apple-app-development/` packet and the separate
 `apple-app-native-build` packet. Keep the former's `criteria.md` away from both
