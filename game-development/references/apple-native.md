@@ -22,6 +22,10 @@ Start with the player action, hardest view, required inputs, delivery format, an
 
 ## Prove a native game, not just a build
 
+For a populated open world, negotiate the minimum chip **and memory configuration**, internal/output resolution, quality tier and proposed frame budget. Use the [district player](../examples/native-district/README.md) as a repeatable Mac test, not an engine mandate. Record p95, p99, worst hitch, resident memory at boundaries, active detail cells and evictions. Replay the same speed, controls and seed on a fresh process and again warm; do not describe OS caches as cold unless verified. Attribute CPU, GPU, resource construction, disk I/O and shader compilation separately where measurable. Choose cheaper distant updates or lower reflection cost before sacrificing the nearest grasp or crossing cue. [Apple's streaming example](https://developer.apple.com/videos/play/wwdc2022/10104/) illustrates residency, not a requirement for sparse textures in every engine. Consult [Apple's official porting skills](https://github.com/apple/game-porting-toolkit) selectively for a concrete porting problem.
+
+Separate visual inspection from profiling. For inspection, read back selected stills from the real scene. For profiling, permit bounded frames in flight and don't wait for every submission, read pixels or encode movies. Record unsupported counters as unknown. Offscreen GPU duration is not displayed frame pacing, input latency or proof of sustained performance on every Mac.
+
 1. Record Xcode/SDK, scheme or build command, deployment target, destination and artifact identity. For a Mac port, inspect executable **and embedded libraries** (`lipo -archs`; `xcrun vtool -show-build` for platform/minimum OS). Run the arm64 slice natively. If Intel Mac support is promised, verify the other slice/destination separately. A [Game Porting Toolkit](https://developer.apple.com/games/game-porting-toolkit/) evaluation or Rosetta run informs porting; neither proves a native arm64 build. An iOS Simulator arm64 binary is not an iOS device binary.
 2. Play start -> act -> consequence -> fail/win -> restart with each promised input. Map touch, keys, [Game Controller](https://developer.apple.com/documentation/gamecontroller) or spatial gestures to actions; clear held inputs on disconnect/focus loss, then test resume without stale input or a time jump. Keep menus and critical cues usable without sound, haptics or color alone. Test physical controls/haptics on the target, not via a keyboard substitute.
 3. Separate compile, simulator interaction, native Mac execution, target-device interaction and sustained performance in the handoff. [Simulator's Metal implementation](https://developer.apple.com/documentation/metal/developing-metal-apps-that-run-in-simulator) is not phone GPU/thermal evidence. Use the Apple app skill for an Xcode shell, entitlements, privacy or distribution when needed; gameplay stays here. No signing-account changes, uploads or store release as a side effect.
@@ -32,7 +36,6 @@ Start with the player action, hardest view, required inputs, delivery format, an
 build=$(mktemp -d)
 xcrun --sdk macosx swiftc examples/apple-native/SignalLock.swift -o "$build/SignalLock"
 "$build/SignalLock" --verify
-"$build/SignalLock"          # interactive; arrows select, Space submits, P pauses, R resets
 ```
 
-The verifier dispatches input only to its own window and checks scene state and rendered pixel changes. It doesn't exercise a physical keyboard, measure speed or verify any other Apple device.
+The verifier uses synthetic key events through the same input dispatcher and renders the actual scene into a Metal texture with SpriteKit's `SKRenderer`. No window, activation or movie is needed. It doesn't test the responder chain, a physical keyboard, display timing or any other device. Only for an intentional manual session, launch the binary with `--play`.

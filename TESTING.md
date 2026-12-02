@@ -156,6 +156,14 @@ Do not add Xcode or a GPU requirement to the portable suite, or count an
 unavailable graphics device as a pass on Mac, iPad or Vision Pro.
 See the [native Apple game validation record](skill-evals/game-development-apple-native-2026-11-29.md) for the observed device and proof limits.
 
+For a drivable Mac district or a streaming/residency change, freeze the
+[district brief](skill-evals/cases/game-development-native-district/input.json)
+without its adjacent grading criteria. Run the [native district tests](game-development/examples/native-district/README.md)
+on Apple silicon: world/mesh regressions, editable asset propagation, offscreen
+route and pixel checks, and a separate no-readback benchmark. Record device,
+resolution, both laps and evidence limits. Never activate the player or record
+a movie as an automated fallback. These gates do not establish AAA art quality.
+
 For engine-independent photorealistic 3D or AAA production changes, freeze the
 [production decisions](skill-evals/cases/game-development-photoreal/input.json)
 and the [free-view playable pilot](skill-evals/cases/game-development-free-3d/input.json).

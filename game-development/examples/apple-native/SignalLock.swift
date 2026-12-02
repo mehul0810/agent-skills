@@ -85,17 +85,20 @@ final class SignalScene: SKScene {
     }
 }
 
+@discardableResult
+func dispatch(_ event: NSEvent, to game: SignalScene) -> Bool {
+    guard event.modifierFlags.intersection([.command, .control]).isEmpty,
+          let key = event.charactersIgnoringModifiers?.lowercased(),
+          let action = Action(rawValue: key) else { return false }
+    if !event.isARepeat || action.allowsRepeat { game.input(action) }
+    return true
+}
+
 final class GameView: SKView {
     override var acceptsFirstResponder: Bool { true }
     override func keyDown(with event: NSEvent) {
-        guard event.modifierFlags.intersection([.command, .control]).isEmpty,
-              let game = scene as? SignalScene,
-              let key = event.charactersIgnoringModifiers?.lowercased(),
-              let action = Action(rawValue: key) else {
-            super.keyDown(with: event)
-            return
-        }
-        if !event.isARepeat || action.allowsRepeat { game.input(action) }
+        if let game = scene as? SignalScene, dispatch(event, to: game) { return }
+        super.keyDown(with: event)
     }
 }
 
@@ -103,39 +106,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 
-let verifying = CommandLine.arguments.contains("--verify")
-if verifying && MTLCreateSystemDefaultDevice() == nil {
-    fputs("FAIL: Metal graphics device unavailable\n", stderr)
-    exit(1)
+let args = Array(CommandLine.arguments.dropFirst())
+guard args == ["--verify"] || args == ["--play"] || args.isEmpty else {
+    fputs("Use --verify (background) or --play (interactive).\n", stderr); exit(2)
 }
 let app = NSApplication.shared
-let delegate = AppDelegate()
-app.delegate = delegate
+let verifying = args == ["--verify"]
+if verifying {
+    if app.activationPolicy() != .prohibited { _ = app.setActivationPolicy(.prohibited) }
+    guard app.activationPolicy() == .prohibited, !app.isActive, app.windows.isEmpty else {
+        fputs("FAIL: background policy unavailable\n", stderr); exit(1)
+    }
+}
 let scene = SignalScene(size: CGSize(width: 660, height: 400))
 scene.scaleMode = .aspectFit
-let view = GameView(frame: CGRect(x: 0, y: 0, width: 660, height: 400))
-let window = NSWindow(contentRect: view.frame, styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
-window.title = "Signal Lock - Systems Sample"
-window.contentView = view
-view.presentScene(scene)
-window.makeFirstResponder(view)
-
 if verifying {
-    // Render the actual scene through SpriteKit; reject unavailable or unchanged output.
+    guard let gpu = MTLCreateSystemDefaultDevice(), let queue = gpu.makeCommandQueue() else {
+        fputs("FAIL: Metal graphics device unavailable\n", stderr); exit(1)
+    }
+    let renderer = SKRenderer(device: gpu)
+    renderer.scene = scene
+    let width = 660, height = 400
+    let config = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm,
+        width: width, height: height, mipmapped: false)
+    config.storageMode = .shared
+    config.usage = .renderTarget
+    guard let texture = gpu.makeTexture(descriptor: config) else { exit(1) }
+    let pass = MTLRenderPassDescriptor()
+    pass.colorAttachments[0].texture = texture
+    pass.colorAttachments[0].loadAction = .clear
+    pass.colorAttachments[0].storeAction = .store
+    var time: TimeInterval = 0
     func pixels() -> [UInt8]? {
-        guard let texture = view.texture(from: scene, crop: CGRect(origin: .zero, size: scene.size)),
-              let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
-        // Normalize snapshots to the same pixel layout; provider rows may have padding.
-        let width = 330, height = 200
+        guard let command = queue.makeCommandBuffer(), app.windows.isEmpty, !app.isActive else { return nil }
+        time += 1.0 / 60
+        renderer.update(atTime: time)
+        renderer.render(withViewport: CGRect(origin: .zero, size: scene.size),
+                        commandBuffer: command, renderPassDescriptor: pass)
+        command.commit()
+        command.waitUntilCompleted()
+        guard command.status == .completed else { return nil }
         var image = [UInt8](repeating: 0, count: width * height * 4)
-        let drawn = image.withUnsafeMutableBytes { buffer -> Bool in
-            guard let ctx = CGContext(data: buffer.baseAddress, width: width, height: height,
-                                      bitsPerComponent: 8, bytesPerRow: width * 4, space: colorSpace,
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-            ctx.draw(texture.cgImage(), in: CGRect(x: 0, y: 0, width: width, height: height))
-            return true
+        image.withUnsafeMutableBytes { bytes in
+            texture.getBytes(bytes.baseAddress!, bytesPerRow: width * 4,
+                             from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
         }
-        return drawn ? image : nil
+        return image
     }
     func changedPixels(_ a: [UInt8], _ b: [UInt8]) -> Int {
         stride(from: 0, to: a.count, by: 4).reduce(0) { count, i in
@@ -145,15 +161,14 @@ if verifying {
     }
     func send(_ characters: String, _ code: UInt16, repeating: Bool = false) -> Bool {
         guard let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
-            timestamp: 0, windowNumber: window.windowNumber, context: nil,
+            timestamp: 0, windowNumber: 0, context: nil,
             characters: characters, charactersIgnoringModifiers: characters, isARepeat: repeating, keyCode: code) else { return false }
-        window.sendEvent(event)
-        return true
+        return dispatch(event, to: scene)
     }
     func check(_ condition: @autoclosure () -> Bool, _ message: String) {
         if !condition() { fputs("FAIL: \(message)\n", stderr); exit(1) }
     }
-    check(window.firstResponder === view, "view is not the window's first responder")
+    check(app.activationPolicy() == .prohibited, "test can activate the application")
     guard let initial = pixels(), !initial.isEmpty else {
         fputs("FAIL: SpriteKit renderer unavailable\n", stderr); exit(1)
     }
@@ -181,11 +196,20 @@ if verifying {
     guard let reset = pixels() else { fputs("FAIL: reset render unavailable\n", stderr); exit(1) }
     check(changedPixels(reset, initial) <= 8, "reset render differs from initial scene")
     check(send(" ", 49) && scene.result == .miss, "repeat")
-    print("PASS: window key dispatch, one-shot repeat suppression, arrow repeat, miss, pause/resume, success, reset, replay, and distinct SpriteKit scene pixels")
+    check(app.windows.isEmpty && !app.isActive, "test left background mode")
+    print("PASS: windowless SKRenderer, synthetic action dispatch, one-shot repeat suppression, arrow repeat, miss, pause/resume, success, reset, replay, and distinct SpriteKit scene pixels")
     exit(0)
 }
 
+let delegate = AppDelegate()
+app.delegate = delegate
 app.setActivationPolicy(.regular)
+let view = GameView(frame: CGRect(x: 0, y: 0, width: 660, height: 400))
+let window = NSWindow(contentRect: view.frame, styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
+window.title = "Signal Lock - Systems Sample"
+window.contentView = view
+view.presentScene(scene)
+window.makeFirstResponder(view)
 window.center()
 window.makeKeyAndOrderFront(nil)
 if #available(macOS 14, *) { app.activate() }
