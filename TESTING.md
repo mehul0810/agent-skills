@@ -162,7 +162,8 @@ without its adjacent grading criteria. Run the [native district tests](game-deve
 on Apple silicon: world/mesh regressions, editable asset propagation, offscreen
 route and pixel checks, and a separate no-readback benchmark. Record device,
 resolution, both laps and evidence limits. Never activate the player or record
-a movie as an automated fallback. These gates do not establish AAA art quality.
+a movie as an automated fallback. The [worked district result](skill-evals/game-development-native-district-2026-12-02.md)
+separates gameplay, render timings and the unmet photographic target.
 
 For engine-independent photorealistic 3D or AAA production changes, freeze the
 [production decisions](skill-evals/cases/game-development-photoreal/input.json)
