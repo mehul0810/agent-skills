@@ -19,7 +19,11 @@ For a pitch, write the acceptance comparison before adding features. Pick an arr
 
 ## Prove the busy minute
 
-For a drivable Mac district, start with the [two-block benchmark](../examples/native-district/README.md). Walk from an interior to a parked car, reach for the handle, lower into the seat, take the wheel, yield at a crossing, drive across two cell boundaries, turn around and return. From two player cameras, check pelvis against seat through boarding, wrist and sleeve against wheel through the turn, and tire against curb under load. Nearness to a joint doesn't prove a grip. At driving speed, load solid road before entry, retain a cheap distant silhouette, and evict departed detail. Return to the same pedestrian identity without duplicating or resetting it. Compare memory on repeated laps. Change one shared module's source dimensions, re-export and inspect it in two differently dressed blocks before scaling up production.
+For a drivable district use the [two-block benchmark](../examples/native-district/README.md). Report three results separately:
+
+- **Road and residents:** Walk out, enter the car, yield, cross two cell boundaries, turn back and return inside. Load solid road ahead, retain a distant silhouette, evict detail behind and recover the same pedestrian without duplication. Compare residency on repeated laps.
+- **Driver contact:** Inspect boarding from the side: does the pelvis settle on the seat rather than hover or pass through it? From the cabin check wrist, fingers and sleeve through both steering extremes; from the curb check tire contact under load. A joint near its target isn't visual proof.
+- **Shared art:** Edit a defining source dimension, re-export, and inspect the packaged object in two differently dressed blocks. At both instances change from the normal approach to a side or rear view; stale copies and disconnected parts can look right from the front.
 
 In a delivered build, play the same short route twice: quiet, then during the busiest combination the brief promises. For example: approach the ferry market, shelter during a shower, wait for a public arrival, leave mid-event, return and board. Check the exposed and sheltered ground side by side; a dry region is a useful negative control. Repeat with a changed start time or seed: individual extras may vary, but the gate, queued task and outcome must stay consistent. Show the actual transition and recovery, not just two presets, an event log, a still or a cutscene.
 
