@@ -86,6 +86,7 @@ Choose the narrowest skill for the result you need. Open its `SKILL.md` for scop
 | [explanatory-diagrams](explanatory-diagrams/SKILL.md) | Draw or repair an editable diagram so readers can trace a relationship, branch, or exception. |
 | [product-video-producer](product-video-producer/SKILL.md) | Create intros, motion graphics, creator videos and demos; [operate an app and record a walkthrough](product-video-producer/references/computer-use-walkthrough.md), or edit existing footage. |
 | [game-development](game-development/SKILL.md) | Build and test playable games, including [AAA-target photorealistic 3D](game-development/references/photorealistic-3d-production.md) in the chosen engine. Includes native Apple, Unreal, Unity, Three.js and Godot playbooks, plus a path for other or custom engines. |
+| [blender-realistic-modeling](blender-realistic-modeling/SKILL.md) | Author lifelike, editable 3D assets in Blender, automate repeatable work in Python, and verify renders and exports in the background. |
 | [apple-app-development](apple-app-development/SKILL.md) | Build, debug, or review native Apple-platform apps. |
 
 ### Try A Task

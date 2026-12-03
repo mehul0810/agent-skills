@@ -135,6 +135,11 @@ art) packets under `skill-evals/cases/`. Score them separately using
 `skill-evals/cases/game-development/criteria.md`. A still, an observed
 gameplay loop and sustained performance on target support different claims.
 
+For Blender asset authoring, use the [Blender briefs](skill-evals/cases/blender-realistic-modeling/input.json)
+with separate scorer criteria. Run the [native background example and reimport](blender-realistic-modeling/references/python-and-delivery.md)
+when Blender is available. Inspect both stills; Blender installation, render device
+and runtime import checks remain outside the portable Node gate.
+
 For changes to Unreal guidance, also build the blind `game-development-unreal`
 packet and score its decisions against its own `criteria.md`. It covers engine
 identity, safe upgrades, native packaged play and two different browser

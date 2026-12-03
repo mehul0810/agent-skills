@@ -1,0 +1,5 @@
+{
+  "id": "blender-realistic-modeling",
+  "request": "Answer each brief with the first production decisions and the minimum proof you would require. A: A single front photo shows a black metal camera lens. The client wants an editable Blender source plus a game-ready GLB for close handling, and the browser version loses surface detail. There is no rear photo. B: A scanned recurring character has packed skin maps, hair that looks glued down and a coat intersecting her knees as she sits. A new source with Python drivers arrived from an unknown contributor. Production uses Blender on a Mac and wants repeatable background tests without recordings. How would you proceed and what would you not claim?",
+  "artifacts": []
+}

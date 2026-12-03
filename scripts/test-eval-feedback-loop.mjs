@@ -25,6 +25,7 @@ for (const dir of fs.readdirSync(repoRoot, { withFileTypes: true })) {
 }
 for (const [skill, expected] of [
   ['apple-app-development', 'skill-evals/cases/apple-app-native-build'],
+  ['blender-realistic-modeling', 'skill-evals/cases/blender-realistic-modeling'],
   ['game-development', 'skill-evals/cases/game-development-native-district'],
   ['explanatory-diagrams', 'skill-evals/cases/explanatory-diagrams'],
   ['wp-service-business-development', 'skill-evals/service-business-development-scenarios.md'],

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Realistic Blender Modeling"
+  short_description: "Build lifelike Blender assets and verify Python workflows"
+  default_prompt: "Use $blender-realistic-modeling to create an editable, realistic Blender model from my brief and verify the materials, renders, and any requested export."
