@@ -6,6 +6,8 @@ Treat "AAA" as a quality target, not a renderer setting or a promise about team 
 
 For a hero mesh authored in Blender, use the [Blender modeling and Python workflow](../../blender-realistic-modeling/SKILL.md) for editable source, close and opposing views, and an export check. Bring the exported asset back into the actual player before making a gameplay or performance claim.
 
+When the work includes a Blender cooker, custom Apple-native engine or shared streaming cells, use the [custom-engine production gate](custom-engine-production.md) to prove that one edited source reaches both packaged placements before expanding the world.
+
 When a brief names an unfamiliar engine, a studio fork or a custom renderer, keep it unless a hard requirement rules it out. Identify the installed version/commit, renderer/backend, licenses, exporter and target build. With no manual, trace a known working asset through the fork's importer, material binding and player build, or get that recipe from its maintainer; don't invent equivalent APIs. Start from a known-working project and map only what the hardest playable moment needs:
 
 | Capability | Cheapest useful probe in this engine |

@@ -1,0 +1,5 @@
+{
+  "id": "two-cell-production",
+  "request": "A native custom-engine game has one Blender file with a district, a repeated storefront and two characters. The team wants to ship art changes twice a day, use 4K everywhere, and verify its first two-cell route on Apple silicon. A roof edit must propagate to both storefronts; a trash bin is unchanged. A missing storefront pack should not corrupt the last good build or resume data. The only Mac available today is an M1 Max; minimum hardware is undecided. Explain the smallest ownership split, a cooking and failure workflow, how to choose runtime detail, and what would prove the slice without misleading the team about the minimum machine or an entire game. Do not modify a repo or launch a window.",
+  "artifacts": []
+}

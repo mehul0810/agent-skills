@@ -163,6 +163,15 @@ browser import and pixel evidence, use the [textured browser check](blender-real
 on the emitted fixture GLB. Do not substitute a successful Blender reimport for
 target-renderer evidence.
 
+For world organization, asset cooking, runtime detail or shared-cell changes,
+use the [two-cell production brief](skill-evals/cases/two-cell-production/input.json)
+with separate scoring criteria. The portable suite exercises logical mip-size
+arithmetic, not Metal allocation. A native proof separately checks clean and
+incremental cooks, two independently visible placements, rejection of a missing
+pack, and retained collision/goal/reset behavior. Use the target repository's
+documented background test; keep packaged-content, save/resume, physical input,
+display pacing, and minimum-hardware claims separate.
+
 For changes to Unreal guidance, also build the blind `game-development-unreal`
 packet and score its decisions against its own `criteria.md`. It covers engine
 identity, safe upgrades, native packaged play and two different browser

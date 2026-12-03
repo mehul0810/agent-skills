@@ -23,12 +23,12 @@ const GLOBAL_INPUTS = new Set([
 const SUPPLEMENTAL_SCENARIOS = [
   ...[
     ['apple-app-development', ['apple-app-development', 'apple-app-native-build']],
-    ['blender-realistic-modeling', ['blender-realistic-modeling', 'blender-production-workflow']],
+    ['blender-realistic-modeling', ['blender-realistic-modeling', 'blender-production-workflow', 'two-cell-production']],
     ['explanatory-diagrams', ['explanatory-diagrams']],
     ['game-development', ['game-development', 'game-development-slice', 'game-development-plate',
       'game-development-unreal', 'game-development-engine-routes', 'game-development-apple-native',
       'game-development-native-district', 'game-development-photoreal', 'game-development-free-3d',
-      'game-development-living-world', 'game-development-quayside', 'game-development-world-art-review']],
+      'game-development-living-world', 'game-development-quayside', 'game-development-world-art-review', 'two-cell-production']],
   ].flatMap(([skill, cases]) => cases.map(id => ({ scenario: `skill-evals/cases/${id}`, entrypoint: `${skill}/SKILL.md`, inputs: [] }))),
   // A mixed author-side specification, not a packet to show a blind performer.
   { scenario: 'skill-evals/service-business-development-scenarios.md', entrypoint: 'wp-service-business-development/SKILL.md', inputs: [] },

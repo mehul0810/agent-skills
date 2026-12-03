@@ -5,7 +5,7 @@ description: Build, improve, or review playable games, including AAA-target phot
 
 # Game Development
 
-For a new game, aim for a photographic, physically believable world unless the brief asks for a different style. Preserve an existing game's approved direction. Realism alone does not mandate 3D; an explicit navigable 3D brief does. For AAA-target production, free-view photorealism or an unfamiliar 3D engine, use `references/photorealistic-3d-production.md`. The named engines below are shortcuts, not a support whitelist.
+For a new game, aim for a photographic, physically believable world unless the brief asks for a different style. Preserve an existing game's approved direction. Realism alone does not mandate 3D; an explicit navigable 3D brief does. For AAA-target production, a Blender asset compiler, shared streaming cells, free-view photorealism or an unfamiliar engine, use `references/photorealistic-3d-production.md`. The named engines below are shortcuts, not a support whitelist.
 
 For a living open world, a GTA-scale visual benchmark, weather, traffic or public events, use `references/living-world.md`. For a native Mac district, combine its driving route with the Apple GPU budget below, not a new engine by default. Use SVG & 3D Design for the original hero asset and inspect it again in the player.
 

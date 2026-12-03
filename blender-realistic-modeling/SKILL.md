@@ -17,6 +17,8 @@ Deliver a believable, editable model for the requested camera distance and desti
 - Character poses, grip, groom or layered clothing: [character motion and contact](references/character-motion.md).
 - Targeted edit of an existing `.blend`: [safe existing-project edits](references/existing-project-edits.md).
 - High-to-low baking or a textured export: [texture bake and delivery](references/texture-bake-and-delivery.md).
+- Modular worlds, linked libraries or reusable placement: [world asset organization](references/world-asset-organization.md).
+- Offline cooking, transitive dependencies or 1K/2K/4K choices: [asset cooking and measured detail](references/asset-cooking-and-budgets.md).
 - New Python geometry or a static round trip: [Blender Python and delivery](references/python-and-delivery.md).
 
 Handoff: identify the editable file, source references and rights, tested Blender version, visual observations and any missing checks. For a playable game, hand the asset off to the game workflow for action, performance and target-device proof. Keep automated checks background-only; use stills instead of retained movies by default.
