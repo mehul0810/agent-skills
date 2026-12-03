@@ -21,6 +21,16 @@ const GLOBAL_INPUTS = new Set([
   'agent-harness.config.json',
 ]);
 const SUPPLEMENTAL_SCENARIOS = [
+  ...[
+    ['apple-app-development', ['apple-app-development', 'apple-app-native-build']],
+    ['explanatory-diagrams', ['explanatory-diagrams']],
+    ['game-development', ['game-development', 'game-development-slice', 'game-development-plate',
+      'game-development-unreal', 'game-development-engine-routes', 'game-development-apple-native',
+      'game-development-native-district', 'game-development-photoreal', 'game-development-free-3d',
+      'game-development-living-world', 'game-development-quayside', 'game-development-world-art-review']],
+  ].flatMap(([skill, cases]) => cases.map(id => ({ scenario: `skill-evals/cases/${id}`, entrypoint: `${skill}/SKILL.md`, inputs: [] }))),
+  // A mixed author-side specification, not a packet to show a blind performer.
+  { scenario: 'skill-evals/service-business-development-scenarios.md', entrypoint: 'wp-service-business-development/SKILL.md', inputs: [] },
   { scenario: 'skill-evals/cases/editorial-signature', inputs: ['wp-expert/references/style-guide-theme-translation.md', 'wp-theme-expert/SKILL.md', 'wp-theme-expert/references/router.md', 'shared/references/design-intelligence-routing.md', 'shared/references/spatial-layout-and-alignment-system.md', 'shared/references/frontend-design-taste.md'] },
   { scenario: 'skill-evals/cases/navigation-study-selection', inputs: ['wp-expert/references/ux-product-strategy-design-qa.md', 'wp-site-expert/SKILL.md', 'wp-site-expert/references/router.md', 'shared/references/design-intelligence-routing.md', 'shared/references/frontend-design-taste.md'] },
 ];
@@ -57,10 +67,14 @@ export function planBaselines(manifest, changedPaths, { semanticConfig = null } 
     }
   }
   const unmapped = [];
+  const supplemental = new Set();
   for (const file of paths) {
     const owners = dependencies.get(file);
     if (owners) for (const name of owners) all.add(name);
-    else if (!GLOBAL_INPUTS.has(file)) unmapped.push(file);
+    const matches = SUPPLEMENTAL_SCENARIOS.filter(({ scenario, inputs, entrypoint }) =>
+      file === entrypoint || inputs.includes(file) || file === scenario || file.startsWith(`${scenario}/`));
+    for (const { scenario } of matches) supplemental.add(scenario);
+    if (!owners && !matches.some(({ entrypoint }) => entrypoint === file) && !GLOBAL_INPUTS.has(file)) unmapped.push(file);
   }
   if (paths.includes(CONFIG_PATH) && semanticConfig?.safe === true) {
     for (const file of semanticConfig.ownedPaths ?? []) {
@@ -78,7 +92,7 @@ export function planBaselines(manifest, changedPaths, { semanticConfig = null } 
   return {
     changedPaths: paths,
     affected: [...all].sort().map((name) => ({ baseline: name, requiredChecks: [...byName.get(name).requiredChecks] })),
-    supplementalScenarios: SUPPLEMENTAL_SCENARIOS.filter(({ scenario, inputs }) => paths.some(file => inputs.includes(file) || file.startsWith(`${scenario}/`))).map(({ scenario }) => scenario),
+    supplementalScenarios: [...supplemental].sort(),
     unmapped,
     fullAggregateRequired: true,
     policy: 'Run every required check for each affected baseline; never select a subset. Unmapped changes invalidate selective planning. Run the full aggregate gate before publication.',

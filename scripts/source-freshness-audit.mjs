@@ -9,7 +9,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(
   fs.readFileSync(path.join(root, "shared/source-freshness.json"), "utf8"),
 );
-const today = Date.now();
+const dayMs = 86_400_000;
+const today = Math.floor(Date.now() / dayMs) * dayMs;
 const ids = new Set();
 const errors = [];
 
@@ -28,13 +29,15 @@ for (const [index, source] of (manifest.sources ?? []).entries()) {
     errors.push(`${label}: source URL is invalid`);
   }
   const checkedAt = Date.parse(`${source.checkedAt}T00:00:00Z`);
-  if (!Number.isFinite(checkedAt)) errors.push(`${label}: checkedAt is invalid`);
-  if (Number.isFinite(checkedAt) && checkedAt > today + 86_400_000) {
+  if (!Number.isFinite(checkedAt) || new Date(checkedAt).toISOString().slice(0, 10) !== source.checkedAt) {
+    errors.push(`${label}: checkedAt is invalid`);
+  }
+  if (Number.isFinite(checkedAt) && checkedAt > today) {
     errors.push(`${label}: checkedAt cannot be in the future`);
   }
   if (!Number.isInteger(source.maxAgeDays) || source.maxAgeDays < 1) {
     errors.push(`${label}: maxAgeDays must be a positive integer`);
-  } else if (Number.isFinite(checkedAt) && today - checkedAt > source.maxAgeDays * 86_400_000) {
+  } else if (Number.isFinite(checkedAt) && today - checkedAt > source.maxAgeDays * dayMs) {
     errors.push(`${label}: source is stale; recheck ${source.url}`);
   }
   if (

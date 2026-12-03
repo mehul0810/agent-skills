@@ -38,7 +38,7 @@ publication, not after every tool call or literal substitution.
 ```bash
 git diff --check
 git show --check --oneline --no-renames HEAD
-bash -n scripts/*.sh
+bash scripts/check-shell-syntax.sh
 npm ci
 npm test
 ```
@@ -71,6 +71,10 @@ no-op reruns, private and symlinked sources, unrelated settings, and refused
 writes. It does not run Antigravity; use the [native discovery check](README.md#antigravity) for that.
 
 ## Behavioral Gate
+
+For changes to blind evaluation, run the [packet and native isolation checks](skill-evals/packet-contract.md).
+For automatic skill selection, use the opt-in [activation probes](skill-evals/activation/README.md).
+The aggregate tests the contracts without calling a model. A portable pass is not an observed native selection or an OS isolation receipt.
 
 For a change confined to the walkthrough recorder, use `npm run test:walkthrough` while iterating. It runs the same portable recorder tests as the video audit without the unrelated motion tests. A skipped native test is not a browser pass. See the [video dependency audit and cross-skill handoff](skill-evals/video-evaluation-scope.md) for why this does not reduce the full publication or fresh-agent gates.
 

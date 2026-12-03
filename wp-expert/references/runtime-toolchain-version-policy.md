@@ -18,7 +18,7 @@ Use this whenever choosing, reviewing, or changing minimum versions for PHP, Nod
 
 When setting a new minimum version, choose the lowest version that is all of the following:
 
-- Stable/GA or LTS for production use, not alpha, beta, RC, nightly, odd-numbered short-lived Node current, or experimental unless the task explicitly targets that channel.
+- Stable/GA or LTS for production use, not alpha, beta, RC, nightly or experimental unless the task explicitly targets that channel.
 - Actively maintained by the upstream project for bug and security fixes, not end-of-life.
 - Compatible with the target WordPress version, hosting/VIP platform, dependencies, CI image, and deployment environment.
 - Supported by required dependencies and tooling without forcing insecure or abandoned versions.
@@ -50,7 +50,7 @@ PHP:
 Node.js and npm:
 
 - Production/build pipelines should use Active LTS by default. Maintenance LTS is acceptable for existing projects until migration, but not as a new baseline when an Active LTS is available.
-- Avoid odd-numbered Node current releases for production CI/build baselines.
+- Check the actual release phase, not the major number's parity. From Node 27 onward odd majors can also progress to LTS; Alpha and Current are not LTS.
 - Do not use EOL Node versions in GitHub Actions, Dockerfiles, local instructions, or package `engines`.
 - Use the npm version bundled with the selected supported Node unless the project has a verified reason to pin/upgrade npm. npm advises latest npm, but legacy npm support is tied to maintained Node lines.
 

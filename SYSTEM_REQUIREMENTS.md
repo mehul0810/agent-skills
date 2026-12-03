@@ -5,7 +5,7 @@ This file defines tools needed to maintain and validate this skill repository. P
 ## Repository Toolchain
 
 - Git with worktree and ordinary branch-inspection support.
-- Node.js matching `.nvmrc` and `package.json#engines`. Run `npm ci`; do not substitute an EOL line. The checked 2026-09-04 baseline is Node 24 LTS.
+- Node.js matching `.nvmrc` and `package.json#engines`. The repository pins Node 24 LTS; run `npm ci`. A newer upstream LTS does not automatically change this project pin.
 - npm from that Node distribution.
 - Bash 3.2 or newer. Repository scripts intentionally avoid Bash 4-only features and are checked with `bash -n` plus runtime self-tests.
 - Antigravity manifest sync needs a Git checkout and `python3` with the standard library. No npm install, Antigravity CLI, or Python packages are needed to write or check its allowlist.

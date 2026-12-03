@@ -11,6 +11,28 @@ import { analyzeConfigChange, CONFIG_PATH } from './eval-config-planner.mjs';
 import { safeReadFile, listRegularFiles } from './bounded-files.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const realManifest = JSON.parse(fs.readFileSync(path.join(repoRoot, 'skill-evals/behavior-baselines.json')));
+for (const dir of fs.readdirSync(repoRoot, { withFileTypes: true })) {
+  const entry = dir.name + '/SKILL.md';
+  if (!dir.isDirectory() || !fs.existsSync(path.join(repoRoot, entry))) continue;
+  const plan = planBaselines(realManifest, [entry]);
+  assert.deepEqual(plan.unmapped, [], entry);
+  assert.ok(plan.affected.length || plan.supplementalScenarios.length, entry);
+  assert.equal(plan.fullAggregateRequired, true);
+  for (const file of plan.supplementalScenarios) {
+    assert.ok(fs.existsSync(path.join(repoRoot, file.endsWith('.md') ? file : file + '/input.json')), file);
+  }
+}
+for (const [skill, expected] of [
+  ['apple-app-development', 'skill-evals/cases/apple-app-native-build'],
+  ['game-development', 'skill-evals/cases/game-development-native-district'],
+  ['explanatory-diagrams', 'skill-evals/cases/explanatory-diagrams'],
+  ['wp-service-business-development', 'skill-evals/service-business-development-scenarios.md'],
+]) {
+  const plan = planBaselines(realManifest, [skill + '/SKILL.md']);
+  assert.ok(plan.supplementalScenarios.includes(expected), skill);
+  assert.deepEqual(plan.affected, [], 'a supplemental case is not an admitted baseline');
+}
 const cliOutput = execFileSync(process.execPath, [path.join(repoRoot, 'scripts/eval-feedback-loop.mjs'), 'plan', '--base', 'HEAD', '--file', 'skill-evals/README.md', '--file', 'wp-expert/SKILL.md'], { cwd: repoRoot, encoding: 'utf8' });
 assert.deepEqual(JSON.parse(cliOutput).changedPaths, ['skill-evals/README.md', 'wp-expert/SKILL.md']);
 

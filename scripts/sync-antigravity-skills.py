@@ -50,7 +50,7 @@ def replace_manifest(path, original, mode, document):
             os.unlink(temp)
 
 
-def sync(mode, path, public, selected):
+def sync(mode, path, public, selected, preflight=False):
     root = Path(__file__).resolve().parent.parent
     original, permissions = read_manifest(path)
     doc = json.loads(original, object_pairs_hook=unique_keys, parse_constant=invalid_constant) if original is not None else {}
@@ -98,6 +98,8 @@ def sync(mode, path, public, selected):
     if not matches:
         doc.setdefault("entries", []).append(entry)
     entry["include_only"] = wanted
+    if preflight:
+        return
     replace_manifest(path, original, permissions, doc)
     print(f"Antigravity: listed {len(wanted)} public skills in {path}")
 
@@ -105,9 +107,12 @@ def sync(mode, path, public, selected):
 if __name__ == "__main__":
     action, manifest, *names = sys.argv[1:]
     try:
+        preflight = action.startswith("preflight-")
+        if preflight:
+            action = action[len("preflight-"):]
         public_names = set(sys.stdin.read().splitlines())
         if action not in {"auto", "sync", "check", "refresh"} or not public_names or not set(names) <= public_names:
             raise ValueError("invalid sync mode or public skill selection")
-        sync(action, Path(manifest), public_names, names)
+        sync(action, Path(manifest), public_names, names, preflight)
     except (ValueError, OSError) as error:
         sys.exit(f"Antigravity: {error}")

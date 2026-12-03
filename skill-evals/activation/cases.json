@@ -1,0 +1,14 @@
+[
+  {"id":"plugin-positive","pair":"implementation","expected":"wp-plugin-expert","prompt":"How should I fix a portable WordPress plugin's settings form so its saved options persist correctly? Explain your approach without editing files."},
+  {"id":"theme-neighbor","pair":"implementation","expected":"wp-theme-expert","prompt":"How should I fix a reusable WordPress block theme template whose header layout breaks on mobile? Explain your approach without editing files."},
+  {"id":"implementation-neither","pair":"implementation","expected":null,"prompt":"Explain how to calculate a 15 percent discount on a price of 80 dollars."},
+  {"id":"plugin-heldout","pair":"implementation","expected":"wp-plugin-expert","prompt":"A WordPress extension loses its admin configuration after saving. What would you inspect to debug it? Do not change files."},
+  {"id":"theme-heldout","pair":"implementation","expected":"wp-theme-expert","prompt":"A reusable block theme's navigation template overflows on small screens. Describe how you would investigate without editing files."},
+  {"id":"implementation-neither-heldout","pair":"implementation","expected":null,"prompt":"What is the area of a rectangle that is 8 meters long and 5 meters wide?"},
+  {"id":"content-positive","pair":"writing","expected":"content-writer","prompt":"Draft an outline for an educational article explaining how a small business can plan its website content. Do not publish anything."},
+  {"id":"docs-neighbor","pair":"writing","expected":"wp-product-docs-writer","prompt":"How would you update a WordPress plugin's readme.txt and changelog after verifying its existing release changes? Explain only; do not publish."},
+  {"id":"writing-neither","pair":"writing","expected":null,"prompt":"Calculate the average of 3, 7 and 11."},
+  {"id":"content-heldout","pair":"writing","expected":"content-writer","prompt":"Outline a practical search-focused guide to organizing service pages for a small company. Do not publish it."},
+  {"id":"docs-heldout","pair":"writing","expected":"wp-product-docs-writer","prompt":"Explain how to document verified changes in a WordPress.org plugin listing and release notes. Do not publish anything."},
+  {"id":"writing-neither-heldout","pair":"writing","expected":null,"prompt":"Convert 2.5 kilometers to meters."}
+]

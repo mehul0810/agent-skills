@@ -106,6 +106,16 @@ assert_no_symlink_components() {
   done
 }
 
+preflight_directory() {
+  local dir="$1" probe="$1"
+  assert_no_symlink_components "$dir"
+  while [ ! -e "$probe" ]; do
+    probe="$(dirname "$probe")"
+  done
+  [ -d "$probe" ] || { echo "target parent is not a directory: $probe" >&2; return 1; }
+  [ -w "$probe" ] && [ -x "$probe" ] || { echo "target parent is not writable: $probe" >&2; return 1; }
+}
+
 check_design_policy_state() {
   local f="$design_agents_file" body expected actual
   body="$(cat "$design_policy")"
@@ -116,6 +126,7 @@ check_design_policy_state() {
   fi
   if [ -e "$f" ]; then
     [ -f "$f" ] || { echo "policy target is not a regular file: $f" >&2; return 1; }
+    [ -r "$f" ] || { echo "policy target is not readable: $f" >&2; return 1; }
     if grep -Fq "$design_marker_start" "$f" || grep -Fq "$design_marker_end" "$f"; then
       expected="$( { printf '%s\n' "$design_marker_start"; cat "$design_policy"; printf '\n%s' "$design_marker_end"; } )"
       actual="$(awk -v start="$design_marker_start" -v end="$design_marker_end" \
@@ -138,6 +149,10 @@ check_design_policy_state() {
         fi
       fi
       echo "unmarked Design Defaults section already exists in $f; review manually" >&2
+      return 1
+    fi
+    if [ "$design_defaults" -eq 1 ] && [ ! -w "$f" ]; then
+      echo "policy target is not writable: $f" >&2
       return 1
     fi
   fi
@@ -167,16 +182,6 @@ validate_skill() {
   local skill_file="$skill_dir/SKILL.md"
   skill_name="$(basename "$skill_dir")"
 
-  has_pattern() {
-    local pattern="$1"
-    local file="$2"
-    if command -v rg >/dev/null 2>&1; then
-      rg -n "$pattern" "$file" >/dev/null
-    else
-      grep -En "$pattern" "$file" >/dev/null
-    fi
-  }
-
   if [[ ! "$skill_name" =~ ^[a-z0-9-]+$ ]]; then
     echo "invalid skill directory name: $skill_name (allowed: lowercase letters, numbers, hyphens)" >&2
     return 1
@@ -192,12 +197,38 @@ validate_skill() {
     return 1
   fi
 
-  if ! has_pattern "^name:\\s*\"?${skill_name}\"?\\s*$" "$skill_file"; then
+  if ! awk -v wanted="$skill_name" '
+    NR==1 {next} $0=="---" {exit}
+    /^name:([[:space:]]|$)/ {count++; value=$0; sub(/^name:[[:space:]]*/, "", value); sub(/[[:space:]]*$/, "", value); if (value==wanted || value=="\"" wanted "\"" || value=="\047" wanted "\047") ok=1}
+    END {exit !(ok && count==1)}' "$skill_file"; then
     echo "frontmatter name must match directory: $skill_file (expected name: ${skill_name})" >&2
     return 1
   fi
 
-  if ! has_pattern "^description:\\s*.+" "$skill_file"; then
+  if ! awk '
+    NR==1 {next} $0=="---" {exit}
+    /^description:([[:space:]]|$)/ {
+      count++
+      value=$0; sub(/^description:[[:space:]]*/, "", value); sub(/[[:space:]]*$/, "", value)
+      if (value ~ /^"/) {
+        if (value !~ /^"([^"\\]|\\.)*"([[:space:]]+#.*)?$/) next
+        sub(/^"/, "", value); sub(/"([[:space:]]+#.*)?$/, "", value)
+      } else if (value ~ /^\047/) {
+        if (value !~ /^\047([^\047]|\047\047)*\047([[:space:]]+#.*)?$/) next
+        sub(/^\047/, "", value); sub(/\047([[:space:]]+#.*)?$/, "", value)
+      } else {
+        sub(/[[:space:]]+#.*$/, "", value)
+        if (value ~ /^[>|]([+-]?[1-9]?|[1-9][+-]?)$/) {block=1; next}
+        # Validate the portable text subset, not collections, aliases, or typed YAML.
+        if (value ~ /^[][{}#&*!>|]/ || tolower(value) ~ /^(null|~|true|false|[-+]?\.inf|\.nan)$/ ||
+            value ~ /^[-+]?[0-9.]+([eE][-+]?[0-9]+)?$/ || value ~ /^0[xob][[:xdigit:]_]+$/) next
+      }
+      if (value ~ /[^[:space:]]/) ok=1
+      next
+    }
+    block && /^[[:space:]]+[^[:space:]]/ {ok=1; block=0}
+    block && /^[^[:space:]]/ {block=0}
+    END {exit !(ok && count==1)}' "$skill_file"; then
     echo "missing non-empty description in frontmatter: $skill_file" >&2
     return 1
   fi
@@ -345,14 +376,29 @@ sync_antigravity() {
   python3 "$repo_root/scripts/sync-antigravity-skills.py" "$antigravity" "$antigravity_manifest" "$@" <<< "$inventory"
 }
 
+preflight_antigravity() {
+  if [ "$antigravity" = auto ] && [ ! -e "$antigravity_manifest" ] && [ ! -L "$antigravity_manifest" ]; then return; fi
+  preflight_directory "$(dirname "$antigravity_manifest")"
+  assert_no_symlink_components "$antigravity_manifest"
+  command -v python3 >/dev/null || { echo "Python 3 is required to read or sync Antigravity's skills.json" >&2; return 1; }
+  python3 "$repo_root/scripts/sync-antigravity-skills.py" "preflight-$antigravity" "$antigravity_manifest" "$@" <<< "$inventory"
+}
+
 if [ "$antigravity" = check ]; then
   sync_antigravity "$@"
   exit 0
 fi
 
 # Validate all target parents before the first mkdir/symlink operation.
-assert_no_symlink_components "$codex_skills_dir"
-assert_no_symlink_components "$claude_skills_dir"
+preflight_directory "$codex_skills_dir"
+preflight_directory "$claude_skills_dir"
+for source in shared templates; do
+  [ -d "$repo_root/$source" ] && [ ! -L "$repo_root/$source" ] || { echo "missing or unsafe dependency source: $repo_root/$source" >&2; exit 1; }
+done
+if [ "$design_defaults" -eq 1 ]; then
+  [ -f "$design_policy" ] || { echo "missing design policy: $design_policy" >&2; exit 1; }
+  preflight_directory "$(dirname "$design_agents_file")"
+fi
 for root in "$codex_skills_dir" "$claude_skills_dir"; do
   for name in "${skill_dirs[@]##*/}" shared templates; do
     target="$root/$name"
@@ -369,6 +415,8 @@ for root in "$codex_skills_dir" "$claude_skills_dir"; do
     fi
   done
 done
+
+preflight_antigravity "$@"
 
 echo "repo root: $repo_root"
 echo "codex skills: $codex_skills_dir"
@@ -404,6 +452,15 @@ echo
 echo "== Symlink Product Templates =="
 ensure_named_link "$codex_skills_dir" "templates" "$repo_root/templates"
 ensure_named_link "$claude_skills_dir" "templates" "$repo_root/templates"
+
+for root in "$codex_skills_dir" "$claude_skills_dir"; do
+  for name in "${skill_dirs[@]##*/}" shared templates; do
+    target="$root/$name"
+    [ -L "$target" ] && [ "$(readlink "$target")" = "$repo_root/$name" ] && [ -d "$target" ] || {
+      echo "installed link is not resolvable: $target" >&2; exit 1;
+    }
+  done
+done
 
 if [ "$design_defaults" -eq 1 ]; then
   echo

@@ -24,7 +24,7 @@ jobs:
       - name: Install harness
         run: npm ci
       - name: Shell syntax
-        run: find . -type d \( -name .git -o -name node_modules \) -prune -o -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+        run: bash scripts/check-shell-syntax.sh
       - name: Commit diff check
         run: git show --check --oneline --no-renames HEAD
       - name: Aggregate validation

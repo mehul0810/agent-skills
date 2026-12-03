@@ -5,7 +5,7 @@
       "id": "wordpress-runtime-requirements",
       "url": "https://wordpress.org/about/requirements/",
       "owner": "WordPress.org",
-      "checkedAt": "2026-09-04",
+      "checkedAt": "2026-12-03",
       "maxAgeDays": 90,
       "recheckOn": "WordPress major release or runtime policy change",
       "consumers": ["SYSTEM_REQUIREMENTS.md", "runtime-toolchain-version-policy.md"]
@@ -23,7 +23,7 @@
       "id": "node-supported-releases",
       "url": "https://nodejs.org/en/about/previous-releases",
       "owner": "Node.js",
-      "checkedAt": "2026-09-04",
+      "checkedAt": "2026-12-03",
       "maxAgeDays": 90,
       "recheckOn": "Node LTS transition or package engine change",
       "consumers": ["SYSTEM_REQUIREMENTS.md", "package.json"]
@@ -32,7 +32,7 @@
       "id": "php-supported-versions",
       "url": "https://www.php.net/supported-versions.php",
       "owner": "PHP",
-      "checkedAt": "2026-09-04",
+      "checkedAt": "2026-12-03",
       "maxAgeDays": 90,
       "recheckOn": "PHP support-window or product runtime-floor change",
       "consumers": ["SYSTEM_REQUIREMENTS.md", "runtime-toolchain-version-policy.md"]

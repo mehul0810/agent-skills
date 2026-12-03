@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "harnessRevision": "fe1fe276ca5027b4407ef34334fd41317027c471",
+  "harnessRevision": "1ce10e49c268e96b979d28a69ca0492c74cb4fc6",
   "defaults": {
     "maxAgeDays": 90,
     "requiredTags": [
@@ -1775,6 +1775,12 @@
     }
   ],
   "harnessCompatibility": [
+    {
+      "fromRevision": "fe1fe276ca5027b4407ef34334fd41317027c471",
+      "toRevision": "1ce10e49c268e96b979d28a69ca0492c74cb4fc6",
+      "validationSha256": "2a6943c299b8131ca157007e793bdce0a86d25b89f3ceb95490c7834063a1a44",
+      "evidencePointer": "skill-evals/harness-calendar-compatibility.md"
+    },
     {
       "fromRevision": "4fa28f5a6c646dedde4f616dec8ae533df42f5ee",
       "toRevision": "fe1fe276ca5027b4407ef34334fd41317027c471",

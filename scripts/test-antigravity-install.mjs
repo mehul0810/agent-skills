@@ -57,6 +57,59 @@ try {
   git('commit', '-qm', 'Initial fixture');
   skill(path.join(root, 'local-private'));
 
+  const alphaFile = path.join(root, 'alpha/SKILL.md');
+  for (const body of [
+    ...['null # note', 'false', '[]', '{}', '"" # note', "'  ' # note"].map(value =>
+      '---\nname: alpha\ndescription: ' + value + '\n---\ndescription: Body only\n'),
+    '---\nname: alpha\ndescription:   \n---\ndescription: Body only\n',
+    '---\nname: alpha\ndescription: "  "\n---\n',
+    '---\nname: alpha\ndescription: |\n---\n',
+    '---\nname: alpha\n---\ndescription: Body only\n',
+    '---\ndescription: Present\n---\nname: alpha\n',
+    'name: alpha\ndescription: Present\n',
+  ]) {
+    fs.writeFileSync(alphaFile, body);
+    reject(/frontmatter/, '--antigravity', 'alpha');
+    assert.ok(!fs.existsSync(env.CODEX_HOME));
+    assert.ok(!fs.existsSync(env.CLAUDE_HOME));
+    assert.ok(!fs.existsSync(config));
+  }
+  fs.writeFileSync(alphaFile, '---\nname: alpha\ndescription: >-\n  A multiline\n  description.\n---\n');
+  fs.mkdirSync(home, { recursive: true });
+  fs.writeFileSync(env.CLAUDE_HOME, 'not a directory');
+  reject(/target parent is not a directory/, '--antigravity', 'alpha');
+  assert.ok(!fs.existsSync(env.CODEX_HOME));
+  assert.ok(!fs.existsSync(config));
+  fs.unlinkSync(env.CLAUDE_HOME);
+  if (process.getuid?.() !== 0) {
+    fs.mkdirSync(env.CODEX_HOME);
+    const policy = path.join(env.CODEX_HOME, 'AGENTS.md');
+    const template = path.join(root, 'templates/global-design-defaults.md');
+    fs.writeFileSync(template, 'Fixture defaults');
+    fs.writeFileSync(policy, 'Existing policy', { mode: 0o444 });
+    reject(/policy target is not writable/, '--design-defaults', '--antigravity', 'alpha');
+    assert.equal(fs.readFileSync(policy, 'utf8'), 'Existing policy');
+    assert.ok(!fs.existsSync(path.join(env.CODEX_HOME, 'skills')));
+    assert.ok(!fs.existsSync(env.CLAUDE_HOME));
+    assert.ok(!fs.existsSync(config));
+    fs.unlinkSync(policy);
+    fs.rmdirSync(env.CODEX_HOME);
+  }
+  fs.renameSync(path.join(root, 'templates'), path.join(tmp, 'parked-templates'));
+  reject(/missing or unsafe dependency source/, '--antigravity', 'alpha');
+  assert.ok(!fs.existsSync(env.CODEX_HOME));
+  assert.ok(!fs.existsSync(config));
+  fs.renameSync(path.join(tmp, 'parked-templates'), path.join(root, 'templates'));
+  install('alpha');
+  for (const host of [env.CODEX_HOME, env.CLAUDE_HOME]) {
+    for (const name of ['alpha', 'shared', 'templates']) {
+      assert.ok(fs.statSync(path.join(host, 'skills', name)).isDirectory());
+    }
+  }
+  fs.rmSync(env.CODEX_HOME, { recursive: true });
+  fs.rmSync(env.CLAUDE_HOME, { recursive: true });
+  skill(path.join(root, 'alpha'));
+
   reject(/not registered/, '--check-antigravity');
   install('--refresh');
   for (const dir of [config, env.CODEX_HOME, env.CLAUDE_HOME]) {
