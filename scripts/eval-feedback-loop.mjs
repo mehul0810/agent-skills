@@ -23,7 +23,7 @@ const GLOBAL_INPUTS = new Set([
 const SUPPLEMENTAL_SCENARIOS = [
   ...[
     ['apple-app-development', ['apple-app-development', 'apple-app-native-build']],
-    ['blender-realistic-modeling', ['blender-realistic-modeling']],
+    ['blender-realistic-modeling', ['blender-realistic-modeling', 'blender-production-workflow']],
     ['explanatory-diagrams', ['explanatory-diagrams']],
     ['game-development', ['game-development', 'game-development-slice', 'game-development-plate',
       'game-development-unreal', 'game-development-engine-routes', 'game-development-apple-native',

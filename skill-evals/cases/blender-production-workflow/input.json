@@ -1,0 +1,5 @@
+{
+  "id": "blender-production-workflow",
+  "request": "Give implementation and verification decisions for two supplied briefs, without performing asset edits. A: One licensed front photo is available for a character. The close-up now has clearer pores, but the character still looks waxy from the gameplay camera. A shared skin material is also used by another character. The coat appears correct at the seated keyframe, but snaps through the chair between frames, and the steering hand slips during release. Preserve the original project and explain what evidence would be sufficient. B: A worn metal prop looks right in Blender. A target browser uses the exported GLB and shows flat highlights after texture baking, although its validator passes. Explain how you would isolate the fault and prove the fix.",
+  "artifacts": []
+}

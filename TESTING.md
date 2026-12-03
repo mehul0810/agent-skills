@@ -146,6 +146,23 @@ material assignments and duplicated/stale stills), use:
 python3 blender-realistic-modeling/scripts/test_lens_fixture.py --blender /absolute/path/to/blender
 ```
 
+For the [production Blender brief](skill-evals/cases/blender-production-workflow/input.json),
+verify intended-shot versus close-up reasoning separately from runtime tests.
+Use a separate performer and keep criteria with the scorer. The native fixtures
+are opt-in; do not add Blender, Chrome or a model call to `npm test`.
+
+```bash
+python3 blender-realistic-modeling/scripts/test_project_edit.py --blender /absolute/path/to/blender
+python3 blender-realistic-modeling/scripts/test_character_motion.py --blender /absolute/path/to/blender
+python3 blender-realistic-modeling/scripts/test_textured_bake.py --blender /absolute/path/to/blender
+```
+
+The [character fixture](blender-realistic-modeling/references/character-motion.md)
+uses an original proxy; it cannot qualify a production rig or groom. For
+browser import and pixel evidence, use the [textured browser check](blender-realistic-modeling/references/texture-bake-and-delivery.md)
+on the emitted fixture GLB. Do not substitute a successful Blender reimport for
+target-renderer evidence.
+
 For changes to Unreal guidance, also build the blind `game-development-unreal`
 packet and score its decisions against its own `criteria.md`. It covers engine
 identity, safe upgrades, native packaged play and two different browser
