@@ -139,6 +139,12 @@ For Blender asset authoring, use the [Blender briefs](skill-evals/cases/blender-
 with separate scorer criteria. Run the [native background example and reimport](blender-realistic-modeling/references/python-and-delivery.md)
 when Blender is available. Inspect both stills; Blender installation, render device
 and runtime import checks remain outside the portable Node gate.
+To run the disposable native regression suite (including a valid GLB with swapped
+material assignments and duplicated/stale stills), use:
+
+```bash
+python3 blender-realistic-modeling/scripts/test_lens_fixture.py --blender /absolute/path/to/blender
+```
 
 For changes to Unreal guidance, also build the blind `game-development-unreal`
 packet and score its decisions against its own `criteria.md`. It covers engine

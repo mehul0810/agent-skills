@@ -1,5 +1,8 @@
 """A measured-scale, unbranded lens-shaped prop and native round-trip fixture."""
+import hashlib
+import json
 import math
+from array import array
 from collections import Counter
 from pathlib import Path
 import sys
@@ -9,6 +12,28 @@ from mathutils import Vector
 
 SEGMENTS = 192
 ASSET = "Lens | export geometry"
+VIEW_NAMES = ("hero", "profile")
+MATERIAL_INPUTS = ("Base Color", "Metallic", "Roughness", "Transmission Weight", "Specular IOR Level")
+GEOMETRY_TOLERANCE = .00005
+
+
+def file_digest(path):
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def matrix_values(matrix):
+    return [value for row in matrix for value in row]
+
+
+def camera_state(scene, camera):
+    return {
+        "camera": camera.name,
+        "frame": scene.frame_current,
+        "world_matrix": matrix_values(camera.matrix_world),
+        "lens_mm": camera.data.lens,
+        "resolution": [scene.render.resolution_x, scene.render.resolution_y],
+    }
 
 
 def material(name, rgb, metal, roughness, transmission=0, specular=.5):
@@ -16,8 +41,7 @@ def material(name, rgb, metal, roughness, transmission=0, specular=.5):
     result.use_nodes = True
     result.diffuse_color = (*rgb, 1)
     surface = result.node_tree.nodes.get("Principled BSDF")
-    for key, value in (("Base Color", (*rgb, 1)), ("Metallic", metal), ("Roughness", roughness),
-                       ("Transmission Weight", transmission), ("Specular IOR Level", specular)):
+    for key, value in zip(MATERIAL_INPUTS, ((*rgb, 1), metal, roughness, transmission, specular), strict=True):
         surface.inputs[key].default_value = value
     return result
 
@@ -137,57 +161,118 @@ def build(output):
         obj.select_set(True)
     assert bpy.ops.export_scene.gltf(filepath=str(output / "lens.glb"), export_format="GLB",
                                     use_selection=True) == {"FINISHED"}
-    for name in views:
+    receipt = {"version": 1, "source_sha256": file_digest(output / "lens.blend"), "views": {}}
+    for name in VIEW_NAMES:
         scene.camera = bpy.data.objects[name]
-        scene.render.filepath = str(output / f"{name}.png")
+        bpy.context.view_layer.update()
+        image_path = output / f"{name}.png"
+        scene.render.filepath = str(image_path)
         assert bpy.ops.render.render(write_still=True) == {"FINISHED"}
+        receipt["views"][name] = {**camera_state(scene, scene.camera), "sha256": file_digest(image_path)}
+    (output / "renders.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
 
-def geometry(objects):
-    parts = [obj for obj in objects if obj.type == "MESH"]
+def parts_snapshot(objects):
     graph = bpy.context.evaluated_depsgraph_get()
-    bounds = [[float("inf"), float("-inf")] for _ in range(3)]
-    names = set()
-    for obj in parts:
+    parts = {}
+    for obj in objects:
+        if obj.type != "MESH":
+            raise ValueError(f"Unexpected export object: {obj.name}")
         evaluated = obj.evaluated_get(graph)
         mesh = evaluated.to_mesh()
         try:
-            assert mesh.vertices and mesh.polygons and mesh.materials[0]
-            names.add(mesh.materials[0].name)
+            # This fixture uses exactly one assigned Principled material per part.
+            if not mesh.vertices or not mesh.polygons or len(mesh.materials) != 1 or not mesh.materials[0]:
+                raise ValueError(f"Missing geometry or material assignment: {obj.name}")
+            material = mesh.materials[0]
+            tree = material.node_tree
+            surface = next((node for node in tree.nodes if node.type == "BSDF_PRINCIPLED"), None) if tree else None
+            if surface is None:
+                raise ValueError(f"Missing Principled material: {obj.name}")
+            values = [*surface.inputs["Base Color"].default_value]
+            values.extend(surface.inputs[key].default_value for key in MATERIAL_INPUTS[1:])
+            bounds = [[math.inf, -math.inf] for _ in range(3)]
             for vertex in mesh.vertices:
                 for axis, value in enumerate(evaluated.matrix_world @ vertex.co):
+                    if not math.isfinite(value):
+                        raise ValueError(f"Non-finite vertex position: {obj.name}")
                     bounds[axis][0] = min(value, bounds[axis][0])
                     bounds[axis][1] = max(value, bounds[axis][1])
+            parts[obj.name] = {
+                "material": material.name, "shader": values,
+                "transform": matrix_values(evaluated.matrix_world),
+                "bounds": [value for axis in bounds for value in axis],
+            }
         finally:
             evaluated.to_mesh_clear()
-    return len(parts), names, bounds
+    return parts
+
+
+def compare_parts(expected, imported):
+    if expected.keys() != imported.keys():
+        raise ValueError(f"GLB part names differ: missing {sorted(expected.keys() - imported.keys())}, "
+                         f"unexpected {sorted(imported.keys() - expected.keys())}")
+    for name, source in expected.items():
+        target = imported[name]
+        if target["material"] != source["material"]:
+            raise ValueError(f"{name}: material assignment changed from {source['material']} to {target['material']}")
+        for key, tolerance in (("shader", 1e-5), ("transform", 1e-6), ("bounds", GEOMETRY_TOLERANCE)):
+            if not all(math.isclose(a, b, rel_tol=0, abs_tol=tolerance)
+                       for a, b in zip(source[key], target[key], strict=True)):
+                raise ValueError(f"{name}: {key} differs after GLB reimport")
+
+
+def check_renders(output, scene):
+    receipt = json.loads((output / "renders.json").read_text(encoding="utf-8"))
+    if receipt["version"] != 1 or receipt["source_sha256"] != file_digest(output / "lens.blend"):
+        raise ValueError("Render receipt does not match the saved .blend")
+    if receipt["views"].keys() != set(VIEW_NAMES):
+        raise ValueError("Render receipt is missing or has unexpected views")
+    seen_pixels = set()
+    seen_cameras = set()
+    for name in VIEW_NAMES:
+        camera = scene.objects[name]
+        state = camera_state(scene, camera)
+        if tuple(state["world_matrix"]) in seen_cameras:
+            raise ValueError(f"{name}: duplicate camera transform")
+        seen_cameras.add(tuple(state["world_matrix"]))
+        image_path = output / f"{name}.png"
+        if receipt["views"][name] != {**state, "sha256": file_digest(image_path)}:
+            raise ValueError(f"{name}: render receipt does not match the camera, frame, or image bytes")
+        img = bpy.data.images.load(str(image_path), check_existing=False)
+        try:
+            width, height = state["resolution"]
+            if tuple(img.size) != (width, height):
+                raise ValueError(f"{name}: render dimensions differ")
+            pixels = array("f", [0]) * len(img.pixels)
+            img.pixels.foreach_get(pixels)
+            pixel_digest = hashlib.sha256(pixels).hexdigest()
+            if pixel_digest in seen_pixels:
+                raise ValueError(f"{name}: duplicate rendered pixels")
+            seen_pixels.add(pixel_digest)
+            center = (height // 2 * width + width // 2) * 4
+            edge = (45 * width + 45) * 4
+            if sum(abs(a - b) for a, b in zip(pixels[center:center+3], pixels[edge:edge+3])) <= .04:
+                raise ValueError(f"{name}: expected subject/background contrast not observed")
+        finally:
+            bpy.data.images.remove(img)
+    print("Render check: distinct views and receipt match the saved .blend")
 
 
 def check(output):
     assert bpy.ops.wm.open_mainfile(filepath=str(output / "lens.blend"), use_scripts=False) == {"FINISHED"}
     scene = bpy.context.scene
     assert scene.unit_settings.system == "METRIC" and scene.camera.name == "hero"
-    count, materials, bounds = geometry(bpy.data.collections[ASSET].objects)
-    assert (count, len(materials)) == (7, 5)
-    assert abs(bounds[0][1] - bounds[0][0] - .074) < .00005
-    assert abs(bounds[2][1] - bounds[2][0] - .0785) < .00005
-    for name in ("hero", "profile"):
-        img = bpy.data.images.load(str(output / f"{name}.png"), check_existing=False)
-        assert tuple(img.size) == (840, 720)
-        center = (360 * 840 + 420) * 4
-        edge = (45 * 840 + 45) * 4
-        assert sum(abs(a-b) for a,b in zip(img.pixels[center:center+3], img.pixels[edge:edge+3])) > .04
-        bpy.data.images.remove(img)
-    print("BLEND", count, sorted(materials), bounds)
+    parts = parts_snapshot(bpy.data.collections[ASSET].objects)
+    assert (len(parts), len({part["material"] for part in parts.values()})) == (7, 5)
+    diameter = max(part["bounds"][1] for part in parts.values()) - min(part["bounds"][0] for part in parts.values())
+    height = max(part["bounds"][5] for part in parts.values()) - min(part["bounds"][4] for part in parts.values())
+    assert abs(diameter - .074) < GEOMETRY_TOLERANCE and abs(height - .0785) < GEOMETRY_TOLERANCE
+    check_renders(output, scene)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     assert bpy.ops.import_scene.gltf(filepath=str(output / "lens.glb")) == {"FINISHED"}
-    other_count, other_materials, other_bounds = geometry(bpy.context.scene.objects)
-    assert (other_count, other_materials) == (count, materials)
-    assert all(abs(a-b) < .00005 for x,y in zip(bounds, other_bounds) for a,b in zip(x,y))
-    assert not [obj for obj in bpy.context.scene.objects if obj.type != "MESH"]
-    optics = bpy.data.materials["Tinted optical glass"].node_tree.nodes.get("Principled BSDF")
-    assert optics.inputs["Transmission Weight"].default_value > .99
-    print("GLB reimport: parts, material names, optical transmission and measured bounds match")
+    compare_parts(parts, parts_snapshot(bpy.context.scene.objects))
+    print("GLB reimport: named parts, material assignments, shader values, transforms and bounds match")
 
 
 if __name__ == "__main__":
