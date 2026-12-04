@@ -27,6 +27,7 @@ export function validationChecks(python) {
     ['Content migration regression', 'node', ['scripts/test-content-migration-regression.mjs']],
     ['Agent profiles', python.executable, ['scripts/validate-agent-profiles.py']],
     ['Agent profile rejection regression', python.executable, ['-O', 'scripts/test-agent-profiles.py']],
+    ['Blender completion and resume regression', python.executable, ['-B', 'blender-realistic-modeling/scripts/test_completion.py']],
     ['Texture budget arithmetic', python.executable, ['-B', 'blender-realistic-modeling/scripts/test_texture_budget.py']],
     ['References and domain audits', 'bash', ['scripts/validate-references.sh']],
     ['Example record', 'npm', ['run', 'run-record:example']],

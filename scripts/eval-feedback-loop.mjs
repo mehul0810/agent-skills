@@ -30,6 +30,12 @@ const SUPPLEMENTAL_SCENARIOS = [
       'game-development-native-district', 'game-development-photoreal', 'game-development-free-3d',
       'game-development-living-world', 'game-development-quayside', 'game-development-world-art-review', 'two-cell-production']],
   ].flatMap(([skill, cases]) => cases.map(id => ({ scenario: `skill-evals/cases/${id}`, entrypoint: `${skill}/SKILL.md`, inputs: [] }))),
+  { scenario: 'skill-evals/cases/blender-delivery-continuation', entrypoint: 'blender-realistic-modeling/SKILL.md', inputs: [
+    'blender-realistic-modeling/references/production-completion.md',
+    'blender-realistic-modeling/scripts/check_completion.py',
+    'blender-realistic-modeling/scripts/test_completion.py',
+    'blender-realistic-modeling/scripts/test_character_motion.py',
+  ] },
   // A mixed author-side specification, not a packet to show a blind performer.
   { scenario: 'skill-evals/service-business-development-scenarios.md', entrypoint: 'wp-service-business-development/SKILL.md', inputs: [] },
   { scenario: 'skill-evals/cases/editorial-signature', inputs: ['wp-expert/references/style-guide-theme-translation.md', 'wp-theme-expert/SKILL.md', 'wp-theme-expert/references/router.md', 'shared/references/design-intelligence-routing.md', 'shared/references/spatial-layout-and-alignment-system.md', 'shared/references/frontend-design-taste.md'] },

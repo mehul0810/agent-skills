@@ -157,6 +157,10 @@ python3 blender-realistic-modeling/scripts/test_character_motion.py --blender /a
 python3 blender-realistic-modeling/scripts/test_textured_bake.py --blender /absolute/path/to/blender
 ```
 
+The opt-in character suite also runs the completion gate with an actual failed
+Blender candidate, a fresh invocation that restores the unresolved check, and
+new proof on the passing candidate. The [fresh-agent continuation case](skill-evals/cases/blender-delivery-continuation/input.json) is a separate behavioral check; the native fixture does not run a model.
+
 The [character fixture](blender-realistic-modeling/references/character-motion.md)
 uses an original proxy; it cannot qualify a production rig or groom. For
 browser import and pixel evidence, use the [textured browser check](blender-realistic-modeling/references/texture-bake-and-delivery.md)
