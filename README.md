@@ -80,7 +80,7 @@ Choose the narrowest skill for the result you need. Open its `SKILL.md` for scop
 | [wp-service-business-development](wp-service-business-development/SKILL.md) | Qualify WordPress service opportunities and prepare scopes or estimates. |
 | [wp-contributor](wp-contributor/SKILL.md) | Contribute to WordPress Core, Gutenberg, Meta, or related projects. |
 | [wp-product-docs-writer](wp-product-docs-writer/SKILL.md) | Write evidence-backed product readmes, changelogs, and release documentation. |
-| [behavior-validator](behavior-validator/SKILL.md) | Independently check observable behavior against a specific contract. |
+| [behavior-validator](behavior-validator/SKILL.md) | Independently check observable WordPress behavior. For an editable document, game or other generated output, use the [cross-skill artifact delivery contract](shared/references/artifact-delivery.md) with its owning skill. |
 | [loop-steward](loop-steward/SKILL.md) | Review and manage policy-eligible control-plane changes, not routine WordPress implementation. |
 | [content-writer](content-writer/SKILL.md) | Research, draft, or improve useful search-oriented content. |
 | [explanatory-diagrams](explanatory-diagrams/SKILL.md) | Draw or repair an editable diagram so readers can trace a relationship, branch, or exception. |

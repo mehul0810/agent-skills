@@ -35,6 +35,10 @@ Keep a private plan outside shared source control, for example:
 ```
 
 Add a target import or playback check **only** when the request needs it.
+Retain the exact plan SHA-256 **before editing** in a separate proctor record,
+reviewed revision or owner-held checkpoint. Retrieve that value on resume;
+rehashing a mutable plan at handoff cannot detect a plan and receipt rewritten
+together. If the earlier anchor is lost, report scope identity unverified.
 Freeze the approved scope; if the user changes it, keep the old plan and
 explicitly supersede it. Use the original plan file and hash for both checkpoint and final validation. Add findings or revised repair details to the receipt or a separate log. Do not reword, rewrite or extend the frozen plan yourself, even if the exact fix is now clear.
 
@@ -66,10 +70,18 @@ Run the portable gate from the repository root with your private absolute paths:
 
 ```sh
 python3 -B blender-realistic-modeling/scripts/check_completion.py \
-  --plan plan.json --receipt receipt.json --source original.blend --candidate candidate.blend
+  --plan plan.json --expected-plan-sha256 "$ORIGINAL_PLAN_SHA" --receipt receipt.json \
+  --source original.blend --candidate candidate.blend --require-complete
 ```
 
-Use `--require-complete` before a final delivery. The checker validates
+Omit `--require-complete` to inspect a checkpoint. Historical unanchored
+receipts can still be read, but do not verify frozen scope. For a new asset
+with no supplied source, use the bundled generic `delivery_receipt.py` with
+an explicit null `source_sha256` and no `--source`; do not invent an original.
+The bundled file is byte-identical to the [pinned harness adapter](https://github.com/mehul0810/agent-harness/blob/1211bbe12e3a4fda152b30ce260495d6ef1d3d86/portable/delivery_receipt.py).
+Update it from that upstream source and verify its digest in the adapter test;
+the standalone skill does not require Node or a new npm harness pin.
+The checker validates
 coverage and byte identity of source, plan and candidate, not lineage or the truth of notes, the merit of a likeness,
 or whether a host ran Blender. A separate visual or runtime observation is
 required for those claims. Keep private references, evidence and receipts out

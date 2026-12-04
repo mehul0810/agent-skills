@@ -39,10 +39,14 @@ for (const [skill, expected] of [
   assert.deepEqual(plan.affected, [], 'a supplemental case is not an admitted baseline');
 }
 for (const file of ['blender-realistic-modeling/references/production-completion.md',
-  'blender-realistic-modeling/scripts/check_completion.py']) {
+  'blender-realistic-modeling/scripts/check_completion.py', 'blender-realistic-modeling/scripts/delivery_receipt.py']) {
   const plan = planBaselines(realManifest, [file]);
   assert.deepEqual(plan.unmapped, [file], "Supplemental cases do not replace full validation");
   assert.deepEqual(plan.supplementalScenarios, ['skill-evals/cases/blender-delivery-continuation']);
+}
+for (const [file, id] of [['shared/references/artifact-delivery.md', 'cross-domain-delivery'],
+  ['blender-realistic-modeling/references/character-motion.md', 'character-physical-delivery']]) {
+  assert.ok(planBaselines(realManifest, [file]).supplementalScenarios.includes('skill-evals/cases/' + id));
 }
 const cliOutput = execFileSync(process.execPath, [path.join(repoRoot, 'scripts/eval-feedback-loop.mjs'), 'plan', '--base', 'HEAD', '--file', 'skill-evals/README.md', '--file', 'wp-expert/SKILL.md'], { cwd: repoRoot, encoding: 'utf8' });
 assert.deepEqual(JSON.parse(cliOutput).changedPaths, ['skill-evals/README.md', 'wp-expert/SKILL.md']);

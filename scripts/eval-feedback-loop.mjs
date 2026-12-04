@@ -33,8 +33,16 @@ const SUPPLEMENTAL_SCENARIOS = [
   { scenario: 'skill-evals/cases/blender-delivery-continuation', entrypoint: 'blender-realistic-modeling/SKILL.md', inputs: [
     'blender-realistic-modeling/references/production-completion.md',
     'blender-realistic-modeling/scripts/check_completion.py',
+    'blender-realistic-modeling/scripts/delivery_receipt.py',
     'blender-realistic-modeling/scripts/test_completion.py',
     'blender-realistic-modeling/scripts/test_character_motion.py',
+  ] },
+  { scenario: 'skill-evals/cases/character-physical-delivery', inputs: [
+    'game-development/SKILL.md', 'blender-realistic-modeling/SKILL.md',
+    'blender-realistic-modeling/references/character-motion.md',
+  ] },
+  { scenario: 'skill-evals/cases/cross-domain-delivery', inputs: [
+    'shared/references/artifact-delivery.md', 'shared/references/research-token-discipline.md',
   ] },
   // A mixed author-side specification, not a packet to show a blind performer.
   { scenario: 'skill-evals/service-business-development-scenarios.md', entrypoint: 'wp-service-business-development/SKILL.md', inputs: [] },

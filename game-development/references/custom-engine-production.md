@@ -6,6 +6,7 @@ owned. Put project-specific cooking, cell schemas and policy in that project;
 do not add an editor, runtime LLM, engine subsystem, or migration just because
 a technology checklist calls it AAA. Use the existing format/import path for
 the first test unless it demonstrably cannot satisfy the feature.
+For a packaged handoff, use the [artifact delivery contract](../../shared/references/artifact-delivery.md) to distinguish the observed slice from the outstanding game scope.
 
 ## First production gate: two cells, shared storefront
 

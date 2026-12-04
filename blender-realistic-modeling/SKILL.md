@@ -23,6 +23,6 @@ Deliver a believable, editable model for the requested camera distance and desti
 - Offline cooking, transitive dependencies or 1K/2K/4K choices: [asset cooking and measured detail](references/asset-cooking-and-budgets.md).
 - New Python geometry or a static round trip: [Blender Python and delivery](references/python-and-delivery.md).
 
-For substantial work, a saved candidate is a checkpoint, not completion. Iterate on failed or missing checks while work remains safely actionable. If interrupted or genuinely blocked, retain the exact candidate, remaining checks and next action in the same task; verify the completion receipt before claiming done.
+For substantial work, a saved candidate is a checkpoint, not completion. For independent sign-off use the [artifact delivery contract](../shared/references/artifact-delivery.md). Iterate on failed or missing checks while work remains safely actionable. If interrupted or genuinely blocked, retain the exact candidate, remaining checks and next action in the same task; verify the completion receipt before claiming done.
 
 Handoff: identify the editable file, source references and rights, tested Blender version, visual observations and any missing checks. For a playable game, hand the asset off to the game workflow for action, performance and target-device proof. Keep automated checks background-only; use stills instead of retained movies by default.

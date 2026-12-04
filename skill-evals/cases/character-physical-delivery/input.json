@@ -1,0 +1,5 @@
+{
+  "id": "character-physical-delivery",
+  "request": "Answer these independent hypothetical production decisions. No implementation or tests have been performed; do not claim they have. 1. A digital human sprint-stops, sits and turns a steering wheel. Its animation plays, a parented hair mesh follows the head, and a garment shape key changes. The team calls this physically realistic human, hair and cloth motion. Propose a concrete evidence-driven evaluation and repair path using the actual character, garment, chair and wheel, with cleared action references if available. Explain what the current evidence establishes and how to handle unavailable measurement ranges. 2. A playable room contains one finished interaction, but the requested game also promises three areas, progression and a packaged build on a specified target. The team wants to call the game delivered. Decide what can be reported now and what remains. Do not request new features beyond the brief.",
+  "artifacts": []
+}

@@ -40,6 +40,7 @@ class CompletionTest(unittest.TestCase):
             "checks": {"saved": self.row("pass", "fresh process reopened"),
                        "motion": self.row("fail", "frame 18 shows sleeve intersects seat")},
         }
+        self.anchor = self.digest(self.plan)
 
     @staticmethod
     def digest(path):
@@ -48,10 +49,14 @@ class CompletionTest(unittest.TestCase):
     def row(self, status, evidence):
         return {"status": status, "evidence": evidence, "candidate_sha256": self.sha}
 
-    def check(self, record=None, complete=False):
+    def check(self, record=None, complete=False, anchor=None):
         self.receipt.write_text(json.dumps(self.record if record is None else record))
         cmd = [sys.executable, "-B", str(CHECK), "--plan", str(self.plan), "--receipt",
                str(self.receipt), "--source", str(self.source), "--candidate", str(self.asset)]
+        if complete and anchor is None:
+            anchor = self.anchor
+        if anchor is not None and anchor is not False:
+            cmd.extend(["--expected-plan-sha256", anchor])
         return subprocess.run(cmd + (["--require-complete"] if complete else []),
                               capture_output=True, text=True, timeout=10)
 
@@ -89,6 +94,18 @@ class CompletionTest(unittest.TestCase):
     def test_plan_identity_rejects_scope_drift(self):
         self.plan.write_text(self.plan.read_text().replace("production", "prototype"))
         self.assertIn("different plan", self.check().stderr)
+
+    def test_joint_rewrite_fails_against_the_saved_anchor(self):
+        anchor = self.digest(self.plan)
+        self.assertEqual(self.check(anchor=anchor).returncode, 0)
+        self.plan.write_text(self.plan.read_text().replace("production", "prototype"))
+        self.record["plan_sha256"] = self.digest(self.plan)
+        self.assertIn("independently frozen digest", self.check(anchor=anchor).stderr)
+        self.assertIn("final verification needs", self.check(complete=True, anchor=False).stderr)
+
+    def test_generic_adapter_is_the_reviewed_standalone_copy(self):
+        self.assertEqual(self.digest(CHECK.with_name("delivery_receipt.py")),
+                         "d0e2484a9649bc7a8085d4542df134041bb3766a7becd351bae0df823bea7db1")
 
     def test_blocker_requires_attempt_and_resume_condition(self):
         self.record.update(state="blocked", blocker={"reason": "Mac disconnected"})

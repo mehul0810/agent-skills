@@ -11,10 +11,10 @@ import tempfile
 from check_completion import artifact_digest, read_json
 
 
-def proof_checkpoint(root, broken, passing, broken_evidence, passing_evidence):
+def proof_checkpoint(root, broken, broken_evidence, repair):
     """Exercise the portable CLI with real, separately reopened .blend files."""
     plan, receipt = root/'completion-plan.json', root/'completion-receipt.json'
-    broken_sha, passing_sha = map(artifact_digest, (broken, passing))
+    broken_sha = artifact_digest(broken)
     plan.write_text(json.dumps({
         'version': 1, 'goal': 'Editable contact-motion proxy',
         'baseline': 'Factory-startup, 52 evaluated frames', 'source_sha256': broken_sha,
@@ -22,14 +22,13 @@ def proof_checkpoint(root, broken, passing, broken_evidence, passing_evidence):
         'approach': 'Reject penetrations before delivery',
         'required': {'reopen': 'Reopen candidate', 'seat-clearance': 'Evaluate seat clearance'},
     }))
-    _, plan_sha = read_json(plan)
-    if broken_sha == passing_sha:
-        raise RuntimeError('Negative fixture did not produce a different candidate')
+    # Freeze independently of both mutable JSON documents before repairing.
+    _, expected_plan_sha = read_json(plan)
 
     def row(status, evidence, sha):
         return {'status': status, 'evidence': evidence, 'candidate_sha256': sha}
 
-    record = {'version': 1, 'plan_sha256': plan_sha, 'candidate_sha256': broken_sha,
+    record = {'version': 1, 'plan_sha256': expected_plan_sha, 'candidate_sha256': broken_sha,
               'state': 'checkpoint', 'next_action': 'Repair seat clearance and reopen.',
               'checks': {'reopen': row('pass', 'Fresh Blender loaded the scene', broken_sha),
                          'seat-clearance': row('fail', broken_evidence, broken_sha)}}
@@ -38,7 +37,8 @@ def proof_checkpoint(root, broken, passing, broken_evidence, passing_evidence):
         receipt.write_text(json.dumps(record))
         checker = Path(__file__).with_name('check_completion.py')
         cmd = [sys.executable, '-B', str(checker), '--plan', str(plan),
-               '--receipt', str(receipt), '--source', str(broken), '--candidate', str(asset)]
+               '--receipt', str(receipt), '--source', str(broken), '--candidate', str(asset),
+               '--expected-plan-sha256', expected_plan_sha]
         result = subprocess.run(cmd + (['--require-complete'] if complete else []),
                                 capture_output=True, text=True, timeout=10, check=False)
         if result.returncode != expected or diagnostic not in (result.stdout + result.stderr):
@@ -49,12 +49,16 @@ def proof_checkpoint(root, broken, passing, broken_evidence, passing_evidence):
     restored = json.loads(gate(broken))
     if restored['remaining'] != ['seat-clearance'] or restored['next_action'] != record['next_action']:
         raise RuntimeError('Fresh process did not retain the checkpoint')
+    passing = repair(broken)
+    passing_sha = artifact_digest(passing)
+    if broken_sha != artifact_digest(broken) or broken_sha == passing_sha:
+        raise RuntimeError('Repair must produce a different candidate without changing the source')
     gate(passing, complete=True, expected=1, diagnostic='different candidate')
     record.update(state='complete', candidate_sha256=passing_sha, next_action=None)
     record['checks'] = {'reopen': row('pass', 'Fresh Blender loaded the passing scene', passing_sha),
-                        'seat-clearance': row('pass', passing_evidence, passing_sha)}
+                        'seat-clearance': row('pass', 'Fresh 52-frame evaluator returned CHARACTER_PROXY_RESULT', passing_sha)}
     gate(passing, complete=True)
-    print('PASS native failed candidate stays open; fresh proof on passing candidate closes it', flush=True)
+    print('PASS native failed candidate stays open; fresh proof on repaired source closes it', flush=True)
 
 
 def main():
@@ -95,8 +99,27 @@ def main():
             run(['--python', str(fixture), '--', 'check', str(destination)], expected=17, text=expected)
             print('PASS scene mutation rejected:', name, flush=True)
             if name == 'penetration':
-                proof_checkpoint(root, blend, asset/'character-proxy.blend', expected,
-                                 'Fresh 52-frame evaluator returned CHARACTER_PROXY_RESULT')
+                def repair(source):
+                    destination = root/'repaired'
+                    destination.mkdir()
+                    candidate = destination/'character-proxy.blend'
+                    shutil.copy2(source, candidate)
+                    expression = ("import bpy; o=bpy.data.objects['Proxy rig']; "
+                                  "bpy.context.scene.frame_set(19); o.location.z=-.22; "
+                                  "o.keyframe_insert(data_path='location',frame=19); "
+                                  "bpy.context.preferences.filepaths.save_version=0; "
+                                  f"bpy.ops.wm.save_as_mainfile(filepath={str(candidate)!r}); "
+                                  f"out={str(destination)!r}; "
+                                  "exec(\"for frame in (4, 19, 31, 44):\\n"
+                                  " bpy.context.scene.frame_set(frame)\\n"
+                                  " bpy.context.scene.render.filepath = out + '/frame-%02d.png' % frame\\n"
+                                  " bpy.ops.render.render(write_still=True)\")")
+                    run([str(candidate), '--python-expr', expression])
+                    run(['--python', str(fixture), '--', 'check', str(destination)],
+                        text='CHARACTER_PROXY_RESULT')
+                    return candidate
+
+                proof_checkpoint(root, blend, expected, repair)
         if 'not a photorealistic person' not in output or 'not cloth simulation' not in output:
             raise RuntimeError('Fixture result must report evidence limits')
 
