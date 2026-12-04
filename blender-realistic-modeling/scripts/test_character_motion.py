@@ -1,7 +1,6 @@
 """Run the 52-frame proxy and deliberately broken contact scenes in background Blender."""
 import argparse
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,6 +8,7 @@ import sys
 import tempfile
 
 from check_completion import artifact_digest, read_json
+from blender_test_environment import blender_test_environment
 
 
 def proof_checkpoint(root, broken, broken_evidence, repair):
@@ -68,7 +68,7 @@ def main():
     fixture = Path(__file__).with_name('character_motion_fixture.py').resolve()
     with tempfile.TemporaryDirectory(prefix='blender-character-proxy-') as directory:
         root = Path(directory)
-        env = {**os.environ, 'BLENDER_USER_RESOURCES': str(root/'user'), 'PYTHONDONTWRITEBYTECODE': '1'}
+        env = blender_test_environment(root)
         base = [str(blender), '--background', '--factory-startup', '--disable-autoexec', '--python-exit-code', '17']
 
         def run(args, expected=0, text=None):

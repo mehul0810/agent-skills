@@ -2,13 +2,14 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 import struct
 import subprocess
 import tempfile
 import zlib
+
+from blender_test_environment import blender_test_environment
 
 
 def edit_glb(path, edit):
@@ -103,7 +104,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="blender-lens-test-") as work:
         root = Path(work)
         positive = root / "positive"
-        env = {**os.environ, "BLENDER_USER_RESOURCES": str(root / "blender-user")}
+        env = blender_test_environment(root)
         command = [str(args.blender.resolve(strict=True)), "--background", "--factory-startup", "--disable-autoexec",
                    "--python-exit-code", "17", "--python", str(fixture), "--"]
 

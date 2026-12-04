@@ -1,12 +1,13 @@
 """Opt-in real Blender bake/reimport regression; edits only disposable test data."""
 import argparse
 import json
-import os
 from pathlib import Path
 import shutil
 import struct
 import subprocess
 import tempfile
+
+from blender_test_environment import blender_test_environment
 
 SCRIPT = Path(__file__).with_name("textured_bake_fixture.py").resolve()
 
@@ -44,7 +45,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="blender-bake-test-") as work:
         root = Path(work)
         original = root / "positive"
-        env = {**os.environ, "HOME": str(root), "BLENDER_USER_RESOURCES": str(root / "user")}
+        env = blender_test_environment(root)
         command = [str(args.blender.resolve(strict=True)), "--background", "--factory-startup",
                    "--disable-autoexec", "--python-exit-code", "17", "--python", str(SCRIPT), "--"]
 

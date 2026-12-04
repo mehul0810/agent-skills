@@ -155,6 +155,7 @@ validate_relative_reference_routes() {
   while IFS= read -r source_file; do
     local token
     while IFS= read -r token; do
+      [ -n "$token" ] || continue
       local ref_path="$token"
 
       ref_path="${ref_path#\`}"
@@ -167,7 +168,7 @@ validate_relative_reference_routes() {
       if [ ! -f "$(dirname "$source_file")/$ref_path" ]; then
         log_error "Broken route in ${source_file#$repo_root/}: $ref_path"
       fi
-    done < <(
+    done <<< "$(
       # Explicit relative Markdown links are routes, including siblings and ./ paths.
       grep -Eo '`((\.\./)+|references/)[a-zA-Z0-9_./-]+\.md`|\]\(((\.\.?/)+)?[a-zA-Z0-9_][a-zA-Z0-9_.-]*(/[a-zA-Z0-9_.-]+)*\.md(#[^)]*)?\)' \
         "$source_file" 2>/dev/null | sort -u || true
@@ -176,7 +177,7 @@ validate_relative_reference_routes() {
         grep -E '^-[[:space:]]*`[a-z0-9-]+\.md`:|^-[^`]*:[[:space:]]*`[a-z0-9-]+\.md`[.]?[[:space:]]*$' \
           "$source_file" | grep -Eo '`[a-z0-9-]+\.md`' || true
       fi
-    )
+    )"
   done < <(
     while IFS= read -r skill_dir; do
       printf '%s\n' "$skill_dir/SKILL.md"

@@ -21,15 +21,16 @@ const run = (mode, status, message) => {
 try {
   put('scripts/validate-references.sh', fs.readFileSync(path.join(root, 'scripts/validate-references.sh')));
   put('example/SKILL.md', '# Example\n');
-  put('example/references/router.md', '- `sibling.md`: route.\n- Context: `other.md`.\n- The product `README.md` and `readme.md` describe the repository.\n');
-  put('example/references/sibling.md', '[Link](other.md#section)\n');
+  put('example/references/router.md', '- `sibling.md`: route.\n- `sibling.md`: repeated route.\n- Context: `other.md`.\n- The product `README.md` and `readme.md` describe the repository.\n');
+  put('example/references/sibling.md', '[Link](other.md#section)\n[Repeat](other.md#section)\n');
+  put('example/references/empty.md', '# No routed references\n');
   put('example/references/other.md', '# Other\n');
   put('shared/references/guide.md', '[Shared target](./shared.target.md#notes) and [external](https://example.invalid/missing.md).\n');
   put('shared/references/shared.target.md', '# Shared target\n');
   put('wp-expert/references/reference-routing-map.md', 'Use `local-map.md` and `shared-map.md`.\n');
   put('wp-expert/references/local-map.md', '# Local\n');
   put('shared/references/shared-map.md', '# Shared\n');
-  run('--links', 0);
+  run('--links', 0, /Checked 5 relative reference route\(s\)/);
   run('--routing', 0);
 
   fs.unlinkSync(path.join(fixture, 'example/references/sibling.md'));

@@ -2,10 +2,11 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import subprocess
 import tempfile
+
+from blender_test_environment import blender_test_environment
 
 SCRIPT = Path(__file__).with_name("project_edit.py").resolve()
 FIXTURE = '''
@@ -53,7 +54,7 @@ def main():
         (root / "external.png").write_bytes(bytes.fromhex(PNG_HEX))
         setup = root / "setup.py"
         setup.write_text(FIXTURE, encoding="utf-8")
-        env = {**os.environ, "BLENDER_USER_RESOURCES": str(root / "blender-user")}
+        env = blender_test_environment(root)
         prefix = [str(blender), "--background", "--factory-startup", "--disable-autoexec", "--python-exit-code", "19"]
 
         def run(script, *args, error=None):
