@@ -6,6 +6,7 @@ import sys
 
 import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 FRAMES = 52
 SEAT_TOP = .60
@@ -204,9 +205,33 @@ def seat_penetration(pelvis, seat):
     return max(0.0, seat[2][1] - pelvis[2][0]) if overlap else 0.0
 
 
-def grip_error(finger_center, wheel_center):
-    radial = Vector((finger_center.x-wheel_center.x, finger_center.y-wheel_center.y))
-    return radial.length - .015 - WHEEL_RADIUS
+def evaluated_surface(obj, graph):
+    evaluated = obj.evaluated_get(graph)
+    mesh = evaluated.to_mesh()
+    try:
+        vertices = [evaluated.matrix_world @ vertex.co for vertex in mesh.vertices]
+        faces = [tuple(poly.vertices) for poly in mesh.polygons]
+        require(vertices and faces, f'{obj.name}: contact surface is empty')
+        return vertices, BVHTree.FromPolygons(vertices, faces)
+    finally:
+        evaluated.to_mesh_clear()
+
+
+def grip_gap(finger, rim, graph):
+    # Use evaluated surfaces in world space so wheel tilt, transforms and the
+    # actual proxy thickness participate. This is not a finger IK or skin test.
+    finger_verts, finger_tree = evaluated_surface(finger, graph)
+    rim_verts, rim_tree = evaluated_surface(rim, graph)
+    if finger_tree.overlap(rim_tree):
+        return 0.0
+    distances = []
+    for verts, other in ((finger_verts, rim_tree), (rim_verts, finger_tree)):
+        for vertex in verts:
+            nearest = other.find_nearest(vertex)
+            if nearest is not None:
+                distances.append(nearest[3])
+    require(distances, 'Cannot measure steering contact')
+    return min(distances)
 
 
 def check(out):
@@ -219,7 +244,7 @@ def check(out):
     hair = bpy.data.objects['Hair proxy']
     seat = bpy.data.objects['Chair seat proxy']
     finger = bpy.data.objects['Finger contact proxy']
-    wheel = bpy.data.objects['Steering wheel center']
+    rim = bpy.data.objects['Wheel visual proxy']
     require(len(rig.data.bones) == 5 and len({pelvis.data, skirt.data, hair.data}) == 3, 'Expected separate rig-driven meshes')
     thigh_angles, z_bottoms, drapes, drape_extents, errors, hair_centers = {}, {}, {}, {}, {}, {}
     observed = []
@@ -234,9 +259,7 @@ def check(out):
         hair_verts = vertices_world(hair, graph)
         hair_centers[frame] = sum(v.z for v in hair_verts)/len(hair_verts)
         thigh_angles[frame] = rig.pose.bones['thigh'].rotation_euler.x
-        wheel_eval = wheel.evaluated_get(graph)
-        finger_eval = finger.evaluated_get(graph)
-        errors[frame] = grip_error(finger_eval.matrix_world.translation, wheel_eval.matrix_world.translation)
+        errors[frame] = grip_gap(finger, rim, graph)
         penetration = seat_penetration(p, s)
         require(penetration <= TOLERANCE, f'Seat penetration {penetration:.5f}m at frame {frame}')
         if frame in (4,12,19,25,31,37,40,44,48,52):
@@ -249,7 +272,7 @@ def check(out):
     require(drapes[19] > .95 and drapes[31] > .60 and drapes[37] < .01, 'Garment shape key did not change with poses')
     require(drape_extents[25] - drape_extents[19] > .03, 'Evaluated garment proxy did not change shape')
     require(hair_centers[25]-hair_centers[19] > .20, 'Hair proxy did not follow head')
-    require(all(abs(errors[f]) < TOLERANCE for f in range(40,49)), 'Finger proxy lost steering contact during turn')
+    require(all(errors[f] < TOLERANCE for f in range(40,49)), 'Finger proxy lost steering contact during turn')
     require(errors[52] > .07, 'Finger proxy did not release')
     # Controls must fail under known mistakes, not merely return different numbers.
     scene.frame_set(19)
@@ -259,16 +282,16 @@ def check(out):
     shifted = list(p)
     shifted[2] = (p[2][0]-.04, p[2][1]-.04)
     require(seat_penetration(shifted, s) > .035, 'Penetration control did not detect collision')
-    require(abs(grip_error(Vector((WHEEL_RADIUS+.055,0,0)), Vector((0,0,0)))) > .035,
-            'Missed-grip control did not detect separation')
     require(all((out/f'frame-{frame:02}.png').is_file() for frame in (4,19,31,44)), 'Missing diagnostic still')
     result = {
         'status':'passed', 'units':'meters', 'frames_evaluated_sequentially':FRAMES,
-        'observations':observed,
-        'negative_controls':['pelvis 0.04m through chair seat', 'finger 0.04m off wheel surface'],
+        'observations':observed, 'grip_error_measurement':'evaluated 3D proxy surface gap (meters); zero on surface intersection',
+        'negative_controls':['pelvis 0.04m through chair seat'],
         'limitations':['original rigid proxies, not a photorealistic person', 'garment shape key, not cloth simulation',
                        'hair proxy bound to head, not simulated hair', 'finger proxy parented to wheel, not hand IK or skin contact',
-                       'AABB chair test covers pelvis proxy only', 'no target game or physical input tested']
+                       'AABB chair test covers pelvis proxy only',
+                       'grip uses proxy surface overlap and vertex-to-surface distances; not exact edge-to-edge distance, containment, or contact forces',
+                       'no target game or physical input tested']
     }
     print('CHARACTER_PROXY_RESULT '+json.dumps(result, sort_keys=True))
 

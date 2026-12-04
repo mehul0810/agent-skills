@@ -30,6 +30,12 @@ const SUPPLEMENTAL_SCENARIOS = [
       'game-development-native-district', 'game-development-photoreal', 'game-development-free-3d',
       'game-development-living-world', 'game-development-quayside', 'game-development-world-art-review', 'two-cell-production']],
   ].flatMap(([skill, cases]) => cases.map(id => ({ scenario: `skill-evals/cases/${id}`, entrypoint: `${skill}/SKILL.md`, inputs: [] }))),
+  { scenario: 'skill-evals/cases/blender-production-workflow', inputs: [
+    'blender-realistic-modeling/references/reference-fidelity.md',
+  ] },
+  { scenario: 'skill-evals/cases/two-cell-production', inputs: [
+    'game-development/references/custom-engine-production.md',
+  ] },
   { scenario: 'skill-evals/cases/blender-delivery-continuation', entrypoint: 'blender-realistic-modeling/SKILL.md', inputs: [
     'blender-realistic-modeling/references/production-completion.md',
     'blender-realistic-modeling/scripts/check_completion.py',
@@ -40,6 +46,8 @@ const SUPPLEMENTAL_SCENARIOS = [
   { scenario: 'skill-evals/cases/character-physical-delivery', inputs: [
     'game-development/SKILL.md', 'blender-realistic-modeling/SKILL.md',
     'blender-realistic-modeling/references/character-motion.md',
+    'blender-realistic-modeling/scripts/character_motion_fixture.py',
+    'blender-realistic-modeling/scripts/test_character_motion.py',
   ] },
   { scenario: 'skill-evals/cases/cross-domain-delivery', inputs: [
     'shared/references/artifact-delivery.md', 'shared/references/research-token-discipline.md',

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "harnessRevision": "1ce10e49c268e96b979d28a69ca0492c74cb4fc6",
+  "harnessRevision": "273e4a6d9ec2d7f52c531496c1f134948df0e82b",
   "defaults": {
     "maxAgeDays": 90,
     "requiredTags": [
@@ -1792,6 +1792,12 @@
       "toRevision": "fe1fe276ca5027b4407ef34334fd41317027c471",
       "validationSha256": "db6e466fd4fd9cc62c39d9ba79b89cfc6fcfe07d507220242ff94853e4e82319",
       "evidencePointer": "skill-evals/context-route-planning-integration-review.md"
+    },
+    {
+      "fromRevision": "fe1fe276ca5027b4407ef34334fd41317027c471",
+      "toRevision": "273e4a6d9ec2d7f52c531496c1f134948df0e82b",
+      "validationSha256": "112dd2bc6edc0d99655155d5c1b4a17222257180b1f7c862ee22b317c38bd1d9",
+      "evidencePointer": "skill-evals/harness-continuity-compatibility-2026-12-04.md"
     }
   ]
 }

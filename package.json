@@ -36,7 +36,7 @@
     "test": "node scripts/validate-all.mjs"
   },
   "devDependencies": {
-    "@mehul0810/agent-harness": "https://github.com/mehul0810/agent-harness/archive/1ce10e49c268e96b979d28a69ca0492c74cb4fc6.tar.gz"
+    "@mehul0810/agent-harness": "https://github.com/mehul0810/agent-harness/archive/273e4a6d9ec2d7f52c531496c1f134948df0e82b.tar.gz"
   },
   "dependencies": {
     "ajv": "8.20.0"

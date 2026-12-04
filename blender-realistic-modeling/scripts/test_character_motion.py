@@ -87,6 +87,14 @@ def main():
              'Seat penetration'),
             ('missed-grip', "o=bpy.data.objects['Finger contact proxy']; bpy.context.scene.frame_set(44); o.location.x=.205; o.keyframe_insert(data_path='location',frame=44)",
              'Finger proxy lost steering contact'),
+            ('axial-miss', "o=bpy.data.objects['Finger contact proxy']; o.delta_location.z=1.0",
+             'Finger proxy lost steering contact'),
+            ('tilted-axial-miss', "w=bpy.data.objects['Steering wheel center']; w.delta_rotation_euler.x=.65; o=bpy.data.objects['Finger contact proxy']; o.delta_location.z=1.0",
+             'Finger proxy lost steering contact'),
+            ('displaced-rim', "o=bpy.data.objects['Wheel visual proxy']; o.delta_location.z=.2",
+             'Finger proxy lost steering contact'),
+            ('failed-release', "o=bpy.data.objects['Finger contact proxy']; bpy.context.scene.frame_set(52); o.location.x=.165; o.keyframe_insert(data_path='location',frame=52)",
+             'Finger proxy did not release'),
             ('flat-garment', "keys=bpy.data.objects['Separate garment proxy'].data.shape_keys; [setattr(v,'co',keys.key_blocks['Basis'].data[i].co) for i,v in enumerate(keys.key_blocks['Drape'].data)]",
              'Evaluated garment proxy did not change shape'),
         ]
@@ -120,6 +128,15 @@ def main():
                     return candidate
 
                 proof_checkpoint(root, blend, expected, repair)
+        tilted = root/'tilted-wheel'
+        shutil.copytree(asset, tilted)
+        blend = tilted/'character-proxy.blend'
+        expression = ("import bpy; o=bpy.data.objects['Steering wheel center']; "
+                      "o.delta_rotation_euler.x=.65; bpy.context.preferences.filepaths.save_version=0; "
+                      f"bpy.ops.wm.save_as_mainfile(filepath={str(blend)!r})")
+        run([str(blend), '--python-expr', expression])
+        run(['--python', str(fixture), '--', 'check', str(tilted)], text='CHARACTER_PROXY_RESULT')
+        print('PASS tilted wheel keeps valid grip and release', flush=True)
         if 'not a photorealistic person' not in output or 'not cloth simulation' not in output:
             raise RuntimeError('Fixture result must report evidence limits')
 

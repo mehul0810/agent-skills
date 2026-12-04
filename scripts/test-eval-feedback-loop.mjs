@@ -48,6 +48,21 @@ for (const [file, id] of [['shared/references/artifact-delivery.md', 'cross-doma
   ['blender-realistic-modeling/references/character-motion.md', 'character-physical-delivery']]) {
   assert.ok(planBaselines(realManifest, [file]).supplementalScenarios.includes('skill-evals/cases/' + id));
 }
+const fidelityGuide = 'blender-realistic-modeling/references/reference-fidelity.md';
+const engineGuide = 'game-development/references/custom-engine-production.md';
+const proofCase = id => 'skill-evals/cases/' + id;
+for (const [files, cases] of [
+  [[fidelityGuide], ['blender-production-workflow']],
+  [[engineGuide], ['two-cell-production']],
+  [[engineGuide, fidelityGuide], ['blender-production-workflow', 'two-cell-production']],
+  [['blender-realistic-modeling/scripts/character_motion_fixture.py'], ['character-physical-delivery']],
+  [['blender-realistic-modeling/scripts/test_character_motion.py'], ['blender-delivery-continuation', 'character-physical-delivery']],
+]) {
+  const plan = planBaselines(realManifest, files);
+  assert.deepEqual(plan.supplementalScenarios, cases.map(proofCase));
+  assert.deepEqual(plan.unmapped, [...files].sort(), 'supplemental guides are not admitted baselines');
+  assert.equal(plan.fullAggregateRequired, true);
+}
 const cliOutput = execFileSync(process.execPath, [path.join(repoRoot, 'scripts/eval-feedback-loop.mjs'), 'plan', '--base', 'HEAD', '--file', 'skill-evals/README.md', '--file', 'wp-expert/SKILL.md'], { cwd: repoRoot, encoding: 'utf8' });
 assert.deepEqual(JSON.parse(cliOutput).changedPaths, ['skill-evals/README.md', 'wp-expert/SKILL.md']);
 
