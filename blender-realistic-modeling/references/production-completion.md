@@ -9,6 +9,13 @@ creating or selecting a candidate. If editing in place, preserve a
 recoverable byte-identical source copy for this check. A clean fixture or a
 newly generated asset cannot stand in for a supplied defective scene. Inspect a
 baseline from the normal viewing distance and the diagnostic views that matter.
+For a scoped edit, freeze one or more unrelated authored details that a
+replacement could lose, such as the geometry of an untouched prop, a material
+assignment, or a specific rig control and its animation. Include their
+preservation in the required checks. On the reopened candidate, compare those
+details to the measured baseline with the same method; names and counts alone
+may match a rebuilt proxy. This is evidence of preservation in the inspected
+scope, not proof of the complete edit history.
 Research only unresolved questions that change the approach, using the supplied
 references and the applicable Blender/target documentation. Record the method,
 reference limits and required acceptance checks. Preserve the source or

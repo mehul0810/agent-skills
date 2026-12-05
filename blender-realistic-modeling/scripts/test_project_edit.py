@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 
@@ -12,6 +13,7 @@ SCRIPT = Path(__file__).with_name("project_edit.py").resolve()
 FIXTURE = '''
 import bpy, sys
 from pathlib import Path
+import shutil
 root = Path(sys.argv[sys.argv.index("--") + 1])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -85,6 +87,28 @@ def main():
         assert hashlib.sha256(source.read_bytes()).hexdigest() == old_hash
         first = (output / "edited.blend").read_bytes()
         run(SCRIPT, "verify", source, output)
+        # Same names, counts, dimensions, materials and new roughness; only
+        # one authored coordinate changed. Give the candidate its real SHA-256.
+        substituted = root / "substituted"
+        shutil.copytree(output, substituted)
+        substitute = substituted / "edited.blend"
+        change = root / "change-geometry.py"
+        change.write_text("""
+import bpy, sys
+path = sys.argv[sys.argv.index("--") + 1]
+bpy.ops.wm.open_mainfile(filepath=path, use_scripts=False)
+bpy.data.objects["Target"].data.vertices[0].co.x = 0.125
+bpy.context.preferences.filepaths.save_version = 0
+bpy.ops.wm.save_as_mainfile(filepath=path)
+""", encoding="utf-8")
+        run(change, substitute)
+        plan_path = substituted / "edit-plan.json"
+        manifest = json.loads(plan_path.read_text(encoding="utf-8"))
+        manifest["edited_sha256"] = hashlib.sha256(substitute.read_bytes()).hexdigest()
+        plan_path.write_text(json.dumps(manifest), encoding="utf-8")
+        run(SCRIPT, "verify", source, substituted,
+            error="Base mesh coordinates or topology changed unexpectedly: Target")
+        assert (output / "edited.blend").read_bytes() == first
         run(SCRIPT, "edit", source, output, "Target", "0", ".7", old_hash,
             error="Output must be a new absolute directory")
         assert (output / "edited.blend").read_bytes() == first

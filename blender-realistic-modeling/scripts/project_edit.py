@@ -4,11 +4,13 @@ import json
 import math
 from pathlib import Path
 import re
+import struct
 import sys
 
 import bpy
 
 PREFIX = "SafeEdit | "
+SCHEMA = 2
 
 
 def digest(path):
@@ -57,6 +59,21 @@ def open_project(path):
     return images()
 
 
+def mesh_geometry_digest(mesh):
+    """Hash original local coordinates and topology, not evaluated geometry."""
+    fingerprint = hashlib.sha256()
+    fingerprint.update(struct.pack("<III", len(mesh.vertices), len(mesh.edges), len(mesh.polygons)))
+    for vertex in mesh.vertices:
+        fingerprint.update(struct.pack("<3f", *vertex.co))
+    for edge in mesh.edges:
+        fingerprint.update(struct.pack("<2I", *edge.vertices))
+    for polygon in mesh.polygons:
+        fingerprint.update(struct.pack("<I", len(polygon.vertices)))
+        for vertex in polygon.vertices:
+            fingerprint.update(struct.pack("<I", vertex))
+    return fingerprint.hexdigest()
+
+
 def snapshot():
     def roughness(slot):
         mat = slot.material
@@ -67,10 +84,13 @@ def snapshot():
             return None
         return float(nodes[0].inputs["Roughness"].default_value)
 
+    geometry = {mesh.name: mesh_geometry_digest(mesh)
+                for mesh in {obj.data for obj in bpy.data.objects if obj.type == "MESH"}}
     return {
         "scenes": sorted((scene.name, sorted(obj.name for obj in scene.objects),
                           scene.camera.name if scene.camera else None) for scene in bpy.data.scenes),
         "objects": {obj.name: {"type": obj.type, "data": obj.data.name if obj.data else None,
+                               "mesh_geometry_sha256": geometry[obj.data.name] if obj.type == "MESH" else None,
                                "materials": [slot.material.name if slot.material else None for slot in obj.material_slots],
                                "roughness": [roughness(slot) for slot in obj.material_slots]}
                     for obj in bpy.data.objects},
@@ -104,7 +124,7 @@ def inspect(path, name, slot):
     before = digest(path)
     open_project(path)
     obj, material, roughness = selected(name, slot)
-    report = {"schema": 1, "source_sha256": before, "blender_version": bpy.app.version_string,
+    report = {"schema": SCHEMA, "source_sha256": before, "blender_version": bpy.app.version_string,
               "target": {"object": obj.name, "mesh": obj.data.name, "slot": slot,
                          "material": material.name, "roughness": roughness.default_value},
               "inventory": snapshot()}
@@ -154,6 +174,8 @@ def verify(source, output):
     if (output / "edit-plan.json").is_symlink() or (output / "edited.blend").is_symlink():
         raise ValueError("Output files must not be symlinks")
     manifest = json.loads((output / "edit-plan.json").read_text(encoding="utf-8"))
+    if manifest.get("schema") != SCHEMA:
+        raise ValueError("Unsupported edit-plan schema; rerun inspection and edit from the original")
     edited = output / "edited.blend"
     if digest(source) != manifest["source_sha256"] or digest(edited) != manifest["edited_sha256"]:
         raise ValueError("Source or output changed since edit")
@@ -168,6 +190,9 @@ def verify(source, output):
     expected = json.loads(json.dumps(expected))
     target = manifest["target"]
     expected["objects"][target["object"]]["data"] = PREFIX + target["mesh"]
+    for name, obj in actual["objects"].items():
+        if name in expected["objects"] and obj["mesh_geometry_sha256"] != expected["objects"][name]["mesh_geometry_sha256"]:
+            raise ValueError(f"Base mesh coordinates or topology changed unexpectedly: {name}")
     expected["objects"][target["object"]]["materials"][target["slot"]] = PREFIX + target["material"]
     expected["objects"][target["object"]]["roughness"][target["slot"]] = float(
         # Blender persists node socket values in single precision.
@@ -180,7 +205,7 @@ def verify(source, output):
     if mat.name != PREFIX + target["material"] or not math.isclose(socket.default_value, manifest["requested_roughness"], abs_tol=1e-6):
         raise ValueError("Edited material or requested value did not persist")
     print(json.dumps({"status": "verified", "source_sha256": manifest["source_sha256"],
-                      "edited_sha256": manifest["edited_sha256"], "scope": "inventory and selected material only"}))
+                      "edited_sha256": manifest["edited_sha256"], "scope": "inventory, base mesh geometry and selected material only"}))
 
 
 def main():
