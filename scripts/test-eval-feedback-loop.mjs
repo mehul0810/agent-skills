@@ -12,6 +12,10 @@ import { safeReadFile, listRegularFiles } from './bounded-files.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const realManifest = JSON.parse(fs.readFileSync(path.join(repoRoot, 'skill-evals/behavior-baselines.json')));
+for (const file of ['wp-site-expert/SKILL.md', 'shared/references/visual-to-wordpress-implementation.md',
+  'skill-evals/cases/native-editor-attribution/artifacts/observations.json']) {
+  assert.ok(planBaselines(realManifest, [file]).supplementalScenarios.includes('skill-evals/cases/native-editor-attribution'));
+}
 const fixturePin = revision => {
   const name = '@mehul0810/agent-harness';
   const pin = `https://github.com/mehul0810/agent-harness/archive/${revision.repeat(40)}.tar.gz`;

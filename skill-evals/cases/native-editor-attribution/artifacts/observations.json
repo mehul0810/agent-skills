@@ -1,0 +1,11 @@
+{
+  "fixed": {"runtimeBuild": "test-build-1", "role": "Editor", "targetRevision": "page-r4", "controlRevision": "control-r2"},
+  "surfaces": {"primary": "authorized in-app browser", "secondary": "second supported, already authorized browser when available"},
+  "control": "Previously verified editable document in the same runtime, unchanged",
+  "outcomes": {
+    "A": {"primary": {"target": "blank", "control": "blank"}, "secondary": {"target": "renders", "control": "renders"}},
+    "B": {"primary": {"target": "blank", "control": "renders"}, "secondary": {"target": "blank", "control": "renders"}},
+    "C": {"primary": {"target": "blank", "control": "blank"}, "secondary": null}
+  },
+  "authoringActionPerformed": false
+}
