@@ -92,6 +92,11 @@ export function isPinOnlyUpgrade(before, after) {
     const entry = lock.packages[`node_modules/${HARNESS}`];
     if (entry?.resolved !== pin || lock.packages[''].devDependencies[HARNESS] !== pin
       || !/^https:\/\/github\.com\/mehul0810\/agent-harness\/archive\/[a-f0-9]{40}\.tar\.gz$/.test(pin)) throw new Error('invalid harness pin');
+    if (lock.dependencies) {
+      const legacy = lock.dependencies[HARNESS];
+      if (legacy?.version !== pin || legacy?.integrity !== entry.integrity) throw new Error('legacy lock entry disagrees');
+      delete lock.dependencies[HARNESS];
+    }
     delete pkg.devDependencies[HARNESS];
     delete lock.packages[''].devDependencies[HARNESS];
     delete lock.packages[`node_modules/${HARNESS}`];

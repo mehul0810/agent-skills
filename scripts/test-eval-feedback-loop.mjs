@@ -6,12 +6,28 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildPacket, verifyPacket } from './build-eval-packet.mjs';
-import { changedBaselineRows, mergeChangedPaths, planBaselines, preflightReceipt } from './eval-feedback-loop.mjs';
+import { changedBaselineRows, isPinOnlyUpgrade, mergeChangedPaths, planBaselines, preflightReceipt } from './eval-feedback-loop.mjs';
 import { analyzeConfigChange, CONFIG_PATH } from './eval-config-planner.mjs';
 import { safeReadFile, listRegularFiles } from './bounded-files.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const realManifest = JSON.parse(fs.readFileSync(path.join(repoRoot, 'skill-evals/behavior-baselines.json')));
+const fixturePin = revision => {
+  const name = '@mehul0810/agent-harness';
+  const pin = `https://github.com/mehul0810/agent-harness/archive/${revision.repeat(40)}.tar.gz`;
+  const integrity = 'sha512-' + revision;
+  return { pkg: { devDependencies: { [name]: pin } }, lock: {
+    packages: { '': { devDependencies: { [name]: pin } },
+      [`node_modules/${name}`]: { resolved: pin, integrity } },
+    dependencies: { [name]: { version: pin, integrity }, ajv: { version: '8.20.0' } },
+  } };
+};
+const oldPin = fixturePin('a');
+const nextPin = fixturePin('b');
+assert.equal(isPinOnlyUpgrade(oldPin, nextPin), true);
+assert.equal(isPinOnlyUpgrade(oldPin, { ...nextPin, pkg: { ...nextPin.pkg, scripts: {} } }), false);
+nextPin.lock.dependencies.ajv.version = '8.20.1';
+assert.equal(isPinOnlyUpgrade(oldPin, nextPin), false);
 for (const dir of fs.readdirSync(repoRoot, { withFileTypes: true })) {
   const entry = dir.name + '/SKILL.md';
   if (!dir.isDirectory() || !fs.existsSync(path.join(repoRoot, entry))) continue;
