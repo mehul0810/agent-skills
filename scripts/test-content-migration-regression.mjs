@@ -93,4 +93,97 @@ for (const failure of ['false', 'throw']) {
   assert.deepEqual([...result.failed], ['pending']);
 }
 
+// Connect traversal, mutation, retry and reconciliation in one in-memory case.
+const connectedLive = new Set(ids);
+const fetchConnectedPage = cursor => {
+  const offset = cursor ?? 0;
+  const remaining = [...connectedLive];
+  const items = remaining.slice(offset, offset + 100).map(id => ({ id }));
+  return {
+    identity: `connected-${offset}`,
+    items,
+    next: offset + items.length < remaining.length ? offset + items.length : null,
+  };
+};
+const connectedDiscovery = traversePages(fetchConnectedPage, { maxRequests: 4, maxItems: 300 });
+const truncatedDiscovery = traversePages(fetchConnectedPage, { maxRequests: 2, maxItems: 300 });
+let failedDiscovery;
+try {
+  traversePages(cursor => {
+    if (cursor === 100) throw new Error('synthetic request failure');
+    return fetchConnectedPage(cursor);
+  }, { maxRequests: 4, maxItems: 300 });
+} catch (error) {
+  failedDiscovery = { error };
+}
+assert.equal(connectedDiscovery.stoppedBy, 'terminal');
+assert.equal(connectedDiscovery.requests, 3);
+assert.deepEqual(connectedDiscovery.items.map(item => item.id), ids);
+assert.equal(truncatedDiscovery.stoppedBy, 'request-limit');
+assert.equal(truncatedDiscovery.items.length, 200);
+assert.match(failedDiscovery?.error?.message ?? '', /synthetic request failure/);
+
+const connectedDestination = new Set();
+const connectedAttempts = new Map();
+const connectedEffects = new Map();
+const connectedLedger = Object.create(null);
+const failedId = ids[150];
+const connectedWrite = async id => {
+  const attempts = (connectedAttempts.get(id) ?? 0) + 1;
+  connectedAttempts.set(id, attempts);
+  if (id === failedId && attempts === 1) throw new Error('synthetic write failure');
+  connectedEffects.set(id, (connectedEffects.get(id) ?? 0) + 1);
+  connectedDestination.add(id);
+  connectedLive.delete(id);
+};
+const sameIds = (actual, expected) => {
+  const found = new Set(actual);
+  return found.size === expected.length && expected.every(id => found.has(id));
+};
+const connectedComplete = (discovery, destination) => {
+  if (!discovery?.complete || discovery.stoppedBy !== 'terminal') return false;
+  const discoveredIds = discovery.items.map(item => item.id);
+  return sameIds(discoveredIds, ids)
+    && sameIds(Object.keys(connectedLedger), ids)
+    && ids.every(id => connectedLedger[id] === 'done')
+    && sameIds(destination, ids)
+    && ids.every(id => connectedEffects.get(id) === 1);
+};
+const discoveredIds = connectedDiscovery.items.map(item => item.id);
+for (let offset = 0; offset < discoveredIds.length; offset += 100) {
+  await importStableIds(discoveredIds.slice(offset, offset + 100), connectedWrite, connectedLedger);
+}
+assert.equal(connectedLedger[failedId], 'failed');
+assert.equal(Object.values(connectedLedger).filter(value => value === 'done').length, 299);
+assert.equal(connectedDestination.size, 299);
+assert.equal(connectedEffects.size, 299);
+assert.equal(connectedEffects.has(failedId), false);
+assert.ok([...connectedEffects.values()].every(count => count === 1));
+assert.deepEqual([...connectedLive], [failedId]);
+assert.equal(connectedComplete(connectedDiscovery, connectedDestination), false);
+
+const connectedResume = await importStableIds(discoveredIds, connectedWrite, connectedLedger);
+assert.equal(connectedResume.complete, true);
+assert.equal(connectedComplete(connectedDiscovery, connectedDestination), true);
+assert.deepEqual([...connectedDestination].sort(), [...ids].sort());
+assert.equal(connectedLive.size, 0);
+assert.equal(connectedAttempts.size, 300);
+assert.equal(connectedEffects.size, 300);
+for (const id of ids) {
+  assert.equal(connectedAttempts.get(id), id === failedId ? 2 : 1);
+  assert.equal(connectedEffects.get(id), 1);
+}
+assert.equal(connectedComplete(truncatedDiscovery, connectedDestination), false);
+assert.equal(connectedComplete(failedDiscovery, connectedDestination), false);
+const substitutedDestination = new Set(connectedDestination);
+substitutedDestination.delete(ids[0]);
+substitutedDestination.add('unexpected-record');
+assert.equal(substitutedDestination.size, ids.length);
+assert.equal(connectedComplete(connectedDiscovery, substitutedDestination), false);
+connectedEffects.set(ids[0], 2);
+assert.equal(connectedDestination.size, ids.length);
+assert.equal(connectedComplete(connectedDiscovery, connectedDestination), false);
+connectedEffects.set(ids[0], 1);
+assert.equal(connectedComplete(connectedDiscovery, connectedDestination), true);
+
 console.log('Content migration regression fixtures passed.');

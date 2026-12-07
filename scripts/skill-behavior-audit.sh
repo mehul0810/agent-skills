@@ -187,6 +187,7 @@ require_text "shared/references/worker-execution-discipline.md" "After two revie
 require_text "AGENTS.md" "Skill Admission Gate" "repository skill admission gate"
 require_text "AGENTS.md" "recurring portable workflow, tool boundary, or evidence contract" "repository skill admission criteria"
 require_text "behavior-validator/SKILL.md" "Source-Blind Contract" "behavior validator source-blind contract"
+require_text "behavior-validator/SKILL.md" "For a non-WordPress target, use the source-blind contract above without loading WordPress-specific guidance" "behavior validator generic route"
 require_text "behavior-validator/SKILL.md" "Do not inspect source files, diffs, tests, Git history" "behavior validator source exclusion"
 require_text "behavior-validator/SKILL.md" "contaminated" "behavior validator contamination rule"
 require_text "behavior-validator/SKILL.md" 'pass`, `fail`, `blocked`, or `out_of_scope`' "behavior validator clause states"

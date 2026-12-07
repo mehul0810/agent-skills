@@ -152,10 +152,17 @@ Use a separate performer and keep criteria with the scorer. The native fixtures
 are opt-in; do not add Blender, Chrome or a model call to `npm test`.
 
 ```bash
+python3 blender-realistic-modeling/scripts/test_blender_test_environment.py --blender /absolute/path/to/blender
 python3 blender-realistic-modeling/scripts/test_project_edit.py --blender /absolute/path/to/blender
 python3 blender-realistic-modeling/scripts/test_character_motion.py --blender /absolute/path/to/blender
 python3 blender-realistic-modeling/scripts/test_textured_bake.py --blender /absolute/path/to/blender
 ```
+
+These Blender integration suites use task-owned user-configuration, home and
+cache paths. Their portable environment helper is tested by `npm test`; the
+opt-in native smoke also checks effective paths and add-on origins, and fails
+explicitly when the installed Blender does not advertise offline mode. This
+path isolation is not an OS or network sandbox.
 
 The opt-in character suite also runs the completion gate with an actual failed
 Blender candidate, a fresh invocation that restores the unresolved check, and

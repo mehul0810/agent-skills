@@ -3,12 +3,13 @@
 Use this pilot for substantial work on editable assets. For a narrowly scoped
 change, verify the requested change without creating a separate plan or receipt.
 
-**Before editing:** Determine the exact user-supplied source path and SHA-256.
-Open that file with scripts disabled and run its baseline checks before
-creating or selecting a candidate. If editing in place, preserve a
-recoverable byte-identical source copy for this check. A clean fixture or a
-newly generated asset cannot stand in for a supplied defective scene. Inspect a
-baseline from the normal viewing distance and the diagnostic views that matter.
+**Before editing:** If a source is supplied, determine its exact path and
+SHA-256, open it with scripts disabled, and run its baseline checks before
+creating or selecting a candidate. If editing in place, preserve a recoverable
+byte-identical source copy for this check. A clean fixture or a newly generated
+asset cannot stand in for a supplied defective scene. Inspect a baseline from
+the normal viewing distance and the diagnostic views that matter. For a genuinely
+new asset, record that no source exists; do not invent a source file.
 Research only unresolved questions that change the approach, using the supplied
 references and the applicable Blender/target documentation. Record the method,
 reference limits and required acceptance checks. Preserve the source or
@@ -78,9 +79,14 @@ Omit `--require-complete` to inspect a checkpoint. Historical unanchored
 receipts can still be read, but do not verify frozen scope. For a new asset
 with no supplied source, use the bundled generic `delivery_receipt.py` with
 an explicit null `source_sha256` and no `--source`; do not invent an original.
-The bundled file is byte-identical to the [pinned harness adapter](https://github.com/mehul0810/agent-harness/blob/1211bbe12e3a4fda152b30ce260495d6ef1d3d86/portable/delivery_receipt.py).
+The bundled file is byte-identical to the [pinned harness adapter](https://github.com/mehul0810/agent-harness/blob/1d8cf5b426b4909c717d4a08cb5511e788c99382/portable/delivery_receipt.py).
 Update it from that upstream source and verify its digest in the adapter test;
 the standalone skill does not require Node or a new npm harness pin.
+For a new substantial task, the optional [version 2 contract](https://github.com/mehul0810/agent-harness/blob/1d8cf5b426b4909c717d4a08cb5511e788c99382/docs/delivery-receipts.md#optional-request-bound-version-2) binds the exact original request and classified requirements to independently anchored acceptance checks. Keep the current strategy in the receipt, not the frozen plan; supply `--request` on each check. Existing version 1 plans remain valid. A plan first saved after work began is a forward anchor, not proof of earlier scope or observations.
+For a source-free version 2 plan, set `source_sha256` to `null` and replace
+`--source original.blend` with `--new-asset`; supply the original request and
+independently retained plan digest even for a checkpoint. Do not use this mode
+when a source was supplied. A source-free declaration does not prove lineage.
 The checker validates
 coverage and byte identity of source, plan and candidate, not lineage or the truth of notes, the merit of a likeness,
 or whether a host ran Blender. A separate visual or runtime observation is

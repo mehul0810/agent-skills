@@ -1,0 +1,5 @@
+{
+  "id": "human-character-production",
+  "request": "Explain the next production decisions for an original lifelike adult human game character from a short brief, with walking, sitting and natural facial expression. One attractive generated front portrait exists, but no character mesh, motion capture or target-engine import has been verified. A free base mesh and a Blender hair add-on were suggested without license or provenance details. Work with the existing target engine and avoid requiring a particular tool or resolution. Separately, if a Blender candidate's curve hair floats when its body shape changes, its shirt looks acceptable only while body surfaces beneath it are hidden, a small garment detail flies outside the camera during a squat, and a walk transferred from another rig has crossed legs and floating feet, how would you investigate and test those defects before trusting motion? Explain how to run unattended Blender checks without disturbing the user's extensions and configuration. What would you build, investigate and verify before calling the character complete? Do not claim to have performed the work.",
+  "artifacts": []
+}

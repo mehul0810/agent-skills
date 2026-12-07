@@ -27,6 +27,7 @@ for (const [skill, expected] of [
   ['apple-app-development', 'skill-evals/cases/apple-app-native-build'],
   ['blender-realistic-modeling', 'skill-evals/cases/blender-realistic-modeling'],
   ['blender-realistic-modeling', 'skill-evals/cases/blender-production-workflow'],
+  ['blender-realistic-modeling', 'skill-evals/cases/human-character-production'],
   ['blender-realistic-modeling', 'skill-evals/cases/blender-delivery-continuation'],
   ['blender-realistic-modeling', 'skill-evals/cases/two-cell-production'],
   ['game-development', 'skill-evals/cases/two-cell-production'],
@@ -53,6 +54,8 @@ const engineGuide = 'game-development/references/custom-engine-production.md';
 const proofCase = id => 'skill-evals/cases/' + id;
 for (const [files, cases] of [
   [[fidelityGuide], ['blender-production-workflow']],
+  [['blender-realistic-modeling/references/character-motion.md'], ['character-physical-delivery', 'human-character-production']],
+  [['blender-realistic-modeling/references/python-and-delivery.md'], ['human-character-production']],
   [[engineGuide], ['two-cell-production']],
   [[engineGuide, fidelityGuide], ['blender-production-workflow', 'two-cell-production']],
   [['blender-realistic-modeling/scripts/character_motion_fixture.py'], ['character-physical-delivery']],

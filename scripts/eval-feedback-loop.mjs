@@ -23,7 +23,7 @@ const GLOBAL_INPUTS = new Set([
 const SUPPLEMENTAL_SCENARIOS = [
   ...[
     ['apple-app-development', ['apple-app-development', 'apple-app-native-build']],
-    ['blender-realistic-modeling', ['blender-realistic-modeling', 'blender-production-workflow', 'two-cell-production']],
+    ['blender-realistic-modeling', ['blender-realistic-modeling', 'blender-production-workflow', 'human-character-production', 'two-cell-production']],
     ['explanatory-diagrams', ['explanatory-diagrams']],
     ['game-development', ['game-development', 'game-development-slice', 'game-development-plate',
       'game-development-unreal', 'game-development-engine-routes', 'game-development-apple-native',
@@ -32,6 +32,10 @@ const SUPPLEMENTAL_SCENARIOS = [
   ].flatMap(([skill, cases]) => cases.map(id => ({ scenario: `skill-evals/cases/${id}`, entrypoint: `${skill}/SKILL.md`, inputs: [] }))),
   { scenario: 'skill-evals/cases/blender-production-workflow', inputs: [
     'blender-realistic-modeling/references/reference-fidelity.md',
+  ] },
+  { scenario: 'skill-evals/cases/human-character-production', inputs: [
+    'blender-realistic-modeling/references/character-motion.md',
+    'blender-realistic-modeling/references/python-and-delivery.md',
   ] },
   { scenario: 'skill-evals/cases/two-cell-production', inputs: [
     'game-development/references/custom-engine-production.md',
