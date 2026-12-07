@@ -1009,7 +1009,7 @@
         "product-video-producer/assets/motion-starter/scene.mjs",
         "product-video-producer/assets/motion-starter/README.md"
       ],
-      "sha256": "17db68d65ad298f0ba05fbcd6686c5da1e6248d134183c968ba8744eaa839e42",
+      "sha256": "116f84cf30addcf46e5bcaf218f607a2d0fb3c11eee733ccce0b9e00ee0da582",
       "scenario": {
         "id": "product-video-truth-and-assets",
         "files": [
@@ -1125,16 +1125,16 @@
       ],
       "evidence": [
         {
-          "runRecord": "skill-evals/run-records/product-video-truth-and-assets-2026-11-22-live-gestures.json",
-          "sha256": "4884b5db40a7d1df0a451b4bc7c479ac5a4518f5752fe5f2ec883a7fbfe3108d",
-          "testedRevision": "3ed3b3232274bc75dfc6f20f6dd178feb28293ef",
-          "testedSourceSha256": "17db68d65ad298f0ba05fbcd6686c5da1e6248d134183c968ba8744eaa839e42",
+          "runRecord": "skill-evals/run-records/product-video-truth-and-assets-2026-12-07-operator-handoff.json",
+          "sha256": "9bad924b884daee7120952f65c7727ea53b55966381a938d867384a5c6170ae0",
+          "testedRevision": "6f7b579dbadbcfeca79cb4e5f0ae96bc46f9a7f2",
+          "testedSourceSha256": "116f84cf30addcf46e5bcaf218f607a2d0fb3c11eee733ccce0b9e00ee0da582",
           "testedScenarioSha256": "733f2f71b6fdffb4f05f2dce3dc6990f07c9b513a0f3bf2a4569f7d0cd5b4cf9",
           "testedScenarioContractSha256": "3c0ba9f6aaf13c99e98f43078dc536a9d6f4351ab092f013fdd2317166ca7fbb",
           "runtime": {
             "host": "codex-desktop",
             "isolation": "fresh-agent",
-            "harnessRevision": "fe1fe276ca5027b4407ef34334fd41317027c471"
+            "harnessRevision": "1d8cf5b426b4909c717d4a08cb5511e788c99382"
           }
         }
       ],
