@@ -19,4 +19,6 @@ For a living open world, a GTA-scale visual benchmark, weather, traffic or publi
 
 For a build request, hand over the runnable entry point, controls and objective, the stack choice and its deciding constraint, and what was actually played, seen, and measured. Label untested devices and unfinished assets. A design brief, generated still, editor viewport, or trailer is not a playable build. A one-shot request means work through tests and repairs without routine check-ins, not skip them or guarantee production quality.
 
+For a local Mac playtest, build and install the actual macOS `.app` for the owner, not a ZIP. Follow the local Mac install procedure in the play-session guide regardless of engine. Keep automated tests windowless; open the installed game when an interactive review is needed and permitted.
+
 For an export diagnosis, name the reproducible build inputs (pinned editor/package and its target profile, templates or loader as applicable), not just "test the build." For a frame-pacing fix, capture a **before** distribution, isolate the limiting subsystem, change that cause and replay the same busy route **after** on the same device, resolution and quality. Compare the two distributions and hitches as well as the target budget; a new average or a passing threshold alone cannot show what improved.

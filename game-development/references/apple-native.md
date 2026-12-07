@@ -34,6 +34,8 @@ Separate visual inspection from profiling. For inspection, read back selected st
 
 Test the actual delivery surface. An embedded web game needs the served host page in Safari: operate the game inside the embed, then check how focus and resize behave. Loading a standalone URL doesn't exercise that contract. A Unity device regression belongs in the Unity iPhone player, not a replacement Swift project.
 
+For a local owner build, follow [Mac playtest installation](play-session.md#install-a-local-mac-playtest).
+
 **Try the macOS 2D path.** [Signal Lock](../examples/apple-native/SignalLock.swift) is a keyboard-operated systems sample, not finished art. From this skill's directory on a Mac with the macOS SDK, Swift compiler and an available graphical session:
 
 ```sh
