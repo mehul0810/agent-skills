@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { inspectTrace, observationExitCode } from './skill-activation.mjs';
+import { inspectTrace, observationExitCode, revisionCoverage } from './skill-activation.mjs';
+
+assert.deepEqual(revisionCoverage({ a: { sha256: 'same' } }, { a: 'same' }),
+  { status: 'entrypoints-match', mismatch: [] });
+assert.deepEqual(revisionCoverage({ a: { sha256: 'wrong' } }, { a: 'same', b: 'missing' }),
+  { status: 'mismatch', mismatch: ['a', 'b'] });
 
 const cases = JSON.parse(fs.readFileSync(new URL('../skill-evals/activation/cases.json', import.meta.url)));
 assert.equal(new Set(cases.map(item => item.id)).size, 12);

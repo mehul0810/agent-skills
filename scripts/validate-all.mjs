@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import path from 'node:path';
+import { realpathSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validationPython } from './validation-python.mjs';
 import { runValidationChecks } from './run-validation-command.mjs';
+import { verify } from './verify-installed-harness.mjs';
 
 export function validationChecks(python) {
   // The reference gate owns domain audits; do not rerun them in this aggregate.
@@ -28,6 +30,7 @@ export function validationChecks(python) {
     ['Agent profiles', python.executable, ['scripts/validate-agent-profiles.py']],
     ['Agent profile rejection regression', python.executable, ['-O', 'scripts/test-agent-profiles.py']],
     ['Blender completion and resume regression', python.executable, ['-B', 'blender-realistic-modeling/scripts/test_completion.py']],
+    ['Blender test environment regression', python.executable, ['-B', 'blender-realistic-modeling/scripts/test_blender_test_environment.py']],
     ['Texture budget arithmetic', python.executable, ['-B', 'blender-realistic-modeling/scripts/test_texture_budget.py']],
     ['References and domain audits', 'bash', ['scripts/validate-references.sh']],
     ['Example record', 'npm', ['run', 'run-record:example']],
@@ -51,6 +54,12 @@ export async function main({ log = console.log, errorLog = console.error } = {})
     python = validationPython();
   } catch (error) {
     errorLog(`FAIL Python runtime: ${error.message}`);
+    return 1;
+  }
+  try {
+    log(`PASS Installed harness: ${verify(realpathSync(cwd))}`);
+  } catch (error) {
+    errorLog(`FAIL Installed harness: ${error.message}`);
     return 1;
   }
   log(`PASS Python runtime: ${JSON.stringify(python.executable)} (${python.version})`);

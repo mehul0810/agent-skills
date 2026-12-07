@@ -342,3 +342,12 @@ For changes to the frozen artifact delivery or physical character handoff, use
 the [portable, native and decision regressions](skill-evals/artifact-delivery-2026-12-04.md).
 They exercise different claims; passing a receipt does not prove the review
 described in it occurred.
+
+The aggregate verifies installed harness runtime bytes and the bundled Blender
+receipt adapter against `contracts/installed-harness.json` before checks. When
+upgrading the pin, use a disposable lockfile installation to regenerate its
+runtime digest via `runtimeDigest` from `scripts/verify-installed-harness.mjs`.
+Review the dependency and receipt together; never regenerate from an install
+that failed verification. GitHub pushes to main run a read-only deterministic
+smoke check; dispatch remains available for the full aggregate. Neither starts
+a fresh model evaluation.

@@ -78,3 +78,11 @@ Change one instruction/model/effort variable at a time initially. Preserve quali
 Audit prompts after model migrations or repeated friction: identify contradictory authority, duplicated verification, compulsory planning templates, emphasis boosters and obsolete examples. Retire only the redundant clause, retain its protected outcome, and test the changed boundary. Keep stable instructions stable and send deltas; provider-specific cache controls belong in the actual API adapter, not speculative Codex settings. Do not add an automation, prewarm requests or change reasoning merely to chase cache hits.
 
 Custom agent files require a native discovery/dispatch smoke before claiming activation. Distinguish configured model/sandbox from observed effective settings; a fallback prompt is not proof that a named role loaded. Use disposable synthetic artifacts first, then a separately scoped product task for implementation and runtime evidence.
+
+Committed, row-only baseline registry changes select complete check sets for
+changed or added rows. Deletions, policy changes and explicit working paths
+remain conservative. For a pin-only upgrade, the CLI can also narrow selection
+on the exact clean HEAD when the installed runtime is verified and the existing
+evidence audit accepts the new pin without rebinding historical records. Other
+package or dependency changes, unproved compatibility, and dirty/historical
+heads retain the global selection. The full aggregate remains required.

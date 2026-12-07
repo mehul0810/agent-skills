@@ -1,6 +1,8 @@
 name: Validate agent skills
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -27,5 +29,13 @@ jobs:
         run: bash scripts/check-shell-syntax.sh
       - name: Commit diff check
         run: git show --check --oneline --no-renames HEAD
+      - name: Push smoke checks
+        if: github.event_name == 'push'
+        run: |
+          node scripts/verify-installed-harness.mjs
+          bash scripts/validate-references.sh --links
+          npm run harness
+          node scripts/validate-behavior-run-records.mjs
       - name: Aggregate validation
+        if: github.event_name == 'workflow_dispatch'
         run: npm test

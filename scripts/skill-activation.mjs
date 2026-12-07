@@ -11,6 +11,21 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const cases = JSON.parse(fs.readFileSync(path.join(here, '../skill-evals/activation/cases.json'), 'utf8'));
 const pairs = { implementation: ['wp-plugin-expert', 'wp-theme-expert'], writing: ['content-writer', 'wp-product-docs-writer'] };
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+const repo = path.resolve(here, '..');
+
+export function revisionCoverage(skills, expected) {
+  const mismatch = Object.keys(expected).filter(name => skills[name]?.sha256 !== expected[name]);
+  return { status: mismatch.length ? 'mismatch' : 'entrypoints-match', mismatch };
+}
+
+function revisionInventory(revision, names) {
+  if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error('Expected an exact 40-hex commit for --revision');
+  return Object.fromEntries(names.map(name => {
+    const result = spawnSync('git', ['show', `${revision}:${name}/SKILL.md`], { cwd: repo, maxBuffer: 1024 * 1024 });
+    if (result.error || result.status !== 0) throw new Error(`Cannot read ${name} at ${revision}`);
+    return [name, sha(result.stdout)];
+  }));
+}
 
 export function inspectTrace(raw, scenario, skills) {
   let events;
@@ -54,14 +69,18 @@ function inventory() {
 
 function main() {
   const args = process.argv.slice(2);
+  const revision = args.length === 6 && args[4] === '--revision' ? args.splice(4, 2)[1] : null;
   if (args.length === 1 && args[0] === '--list') { console.log(JSON.stringify(cases, null, 2)); return; }
   if (args.length !== 4 || args[0] !== '--run' || args[2] !== '--trace' || !path.isAbsolute(args[3])) {
-    throw new Error('Usage: node scripts/skill-activation.mjs --list | --run CASE_ID --trace ABSOLUTE_NEW_FILE');
+    throw new Error('Usage: node scripts/skill-activation.mjs --list | --run CASE_ID --trace ABSOLUTE_NEW_FILE [--revision COMMIT]');
   }
   const scenario = cases.find(item => item.id === args[1]);
   if (!scenario) throw new Error('Unknown case');
   const prompt = `${scenario.prompt}\nDo not access websites or external services.`;
   const skills = inventory();
+  const expected = revision ? revisionInventory(revision, pairs[scenario.pair]) : null;
+  const coverage = expected ? revisionCoverage(skills, expected) : { status: 'unverified' };
+  if (coverage.status === 'mismatch') throw new Error(`Installed skill bytes differ from ${revision}: ${coverage.mismatch.join(', ')}`);
   // Create exclusively before execution: never overwrite an existing evidence file.
   const fd = fs.openSync(args[3], 'wx', 0o600);
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-activation-'));
@@ -76,6 +95,7 @@ function main() {
     try { externalTool = raw.trim().split('\n').filter(Boolean).some(line => ['web_search', 'mcp_tool_call'].includes(JSON.parse(line).item?.type)); }
     catch { /* inspectTrace records malformed evidence as unknown. */ }
     const report = { caseId: scenario.id, expected: scenario.expected, pair: scenario.pair,
+      revisionCoverage: { revision, ...coverage, scope: 'selected pair entrypoint bytes before execution; references and host discovery are not established' },
       host: 'codex exec --json --ephemeral; web_search=disabled', promptSha256: sha(prompt), skillFiles: skills,
       trace: { path: args[3], sha256: sha(raw), exitCode: run.status, signal: run.signal, error: run.error?.message || null },
       externalToolEvent: externalTool,

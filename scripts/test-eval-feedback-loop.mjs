@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildPacket, verifyPacket } from './build-eval-packet.mjs';
-import { mergeChangedPaths, planBaselines, preflightReceipt } from './eval-feedback-loop.mjs';
+import { changedBaselineRows, mergeChangedPaths, planBaselines, preflightReceipt } from './eval-feedback-loop.mjs';
 import { analyzeConfigChange, CONFIG_PATH } from './eval-config-planner.mjs';
 import { safeReadFile, listRegularFiles } from './bounded-files.mjs';
 
@@ -73,6 +73,13 @@ const baseline = {
 const manifest = { schemaVersion: 2, baselines: [baseline, {
   name: 'other-baseline', files: ['other/SKILL.md'], requiredChecks: ['other-check'], scenario: { files: ['other/cases.md'], fixtureFiles: [] },
 }] };
+const revised = structuredClone(manifest);
+revised.baselines[0].requiredChecks.push('new-check');
+assert.deepEqual(changedBaselineRows(manifest, revised), ['sample-baseline']);
+assert.equal(planBaselines(revised, ['skill-evals/behavior-baselines.json'],
+  { registryRows: changedBaselineRows(manifest, revised) }).affected.length, 1);
+assert.equal(changedBaselineRows(manifest, { ...revised, defaults: {} }), null);
+assert.equal(changedBaselineRows(manifest, { ...revised, baselines: [baseline] }), null);
 const plan = planBaselines(manifest, ['skill-evals/fixture.json']);
 assert.deepEqual(plan.affected.map((item) => item.baseline), ['sample-baseline']);
 assert.deepEqual(plan.affected[0].requiredChecks, baseline.requiredChecks);

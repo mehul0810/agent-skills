@@ -45,3 +45,11 @@ Six separately run held-out prompts on 2026-12-03 recorded four expected special
 | docs-heldout | `6b5bcf8a06fdaa85f0b97be93538307c7775b1fd6bd53b727d2d8d6712924465` | `2a97bcf1940f65e32e2e1ad1e5092d89dbfe893abf8c814f29e7fe2721315160` | Expected docs read observed |
 | implementation-neither-heldout | `bd1c9eabca2315f469bf583be34f67f5f197887c97b4542a4fde996da9496521` | `2ef99feb7a24e06c131c48d8847469c54810f90bb98d380f3486a424b0d5278d` | Unknown |
 | writing-neither-heldout | `4b9c04407557f0c01a1689095dfd41dfa0e4799bc9a61bb894365c168176e0d9` | `0388083ea4919d93b82f8da168b2441cfe90da667933a806d2a80b56074da51b` | Unknown |
+
+For a candidate-bound Codex probe, append `--revision FULL_COMMIT_SHA` to
+`--run CASE_ID --trace ABSOLUTE_NEW_FILE`. Both installed pair entrypoints must
+match Git bytes before dispatch and remain unchanged after it. This binds the
+observed entrypoint read, not references, native discovery, or task quality.
+Run the existing positive, neighbor, and unrelated cases separately. Claude
+Code and Antigravity filesystem installation checks are not activation probes;
+report observations as unverified absent a host-specific trace.

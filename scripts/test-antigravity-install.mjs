@@ -100,6 +100,21 @@ try {
   assert.ok(!fs.existsSync(env.CODEX_HOME));
   assert.ok(!fs.existsSync(config));
   fs.renameSync(path.join(tmp, 'parked-templates'), path.join(root, 'templates'));
+  const shim = path.join(tmp, 'shim');
+  fs.mkdirSync(shim);
+  fs.writeFileSync(path.join(shim, 'ln'),
+    '#!/bin/sh\ncase "$3" in */.claude/skills/*) exit 31;; esac\nexec /bin/ln "$@"\n', { mode: 0o755 });
+  const originalPath = env.PATH;
+  env.PATH = shim + path.delimiter + originalPath;
+  reject(/Install stopped during Claude; completed stages: Antigravity, Codex/, '--antigravity', 'alpha');
+  env.PATH = originalPath;
+  assert.deepEqual(read(), { entries: [entry(['alpha'])] });
+  assert.ok(fs.lstatSync(path.join(env.CODEX_HOME, 'skills/alpha')).isSymbolicLink());
+  assert.ok(!fs.existsSync(path.join(env.CLAUDE_HOME, 'skills/alpha')));
+  install('--antigravity', 'alpha');
+  assert.ok(fs.lstatSync(path.join(env.CLAUDE_HOME, 'skills/alpha')).isSymbolicLink());
+  fs.unlinkSync(manifest);
+  fs.rmdirSync(config);
   install('alpha');
   for (const host of [env.CODEX_HOME, env.CLAUDE_HOME]) {
     for (const name of ['alpha', 'shared', 'templates']) {

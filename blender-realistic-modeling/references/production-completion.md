@@ -78,7 +78,7 @@ Omit `--require-complete` to inspect a checkpoint. Historical unanchored
 receipts can still be read, but do not verify frozen scope. For a new asset
 with no supplied source, use the bundled generic `delivery_receipt.py` with
 an explicit null `source_sha256` and no `--source`; do not invent an original.
-The bundled file is byte-identical to the [pinned harness adapter](https://github.com/mehul0810/agent-harness/blob/1211bbe12e3a4fda152b30ce260495d6ef1d3d86/portable/delivery_receipt.py).
+The bundled file is byte-identical to the [pinned harness adapter](https://github.com/mehul0810/agent-harness/blob/1d8cf5b426b4909c717d4a08cb5511e788c99382/portable/delivery_receipt.py).
 Update it from that upstream source and verify its digest in the adapter test;
 the standalone skill does not require Node or a new npm harness pin.
 The checker validates

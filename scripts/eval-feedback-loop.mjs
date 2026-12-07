@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { selectableCaseIds, verifyPacket } from './build-eval-packet.mjs';
 import { DEFAULT_FILE_LIMITS, normalizeFileLimits, safeReadFile, listRegularFiles } from './bounded-files.mjs';
@@ -66,13 +67,52 @@ function safeRepoPath(value) {
   return value;
 }
 
-export function planBaselines(manifest, changedPaths, { semanticConfig = null } = {}) {
+const REGISTRY = 'skill-evals/behavior-baselines.json';
+
+export function changedBaselineRows(before, after) {
+  if (before?.schemaVersion !== 2 || after?.schemaVersion !== 2) return null;
+  const { baselines: oldRows, ...oldPolicy } = before;
+  const { baselines: newRows, ...newPolicy } = after;
+  if (!isDeepStrictEqual(oldPolicy, newPolicy) || !Array.isArray(oldRows) || !Array.isArray(newRows)) return null;
+  const map = rows => new Map(rows.map(row => [row?.name, row]));
+  const oldMap = map(oldRows);
+  const newMap = map(newRows);
+  if (oldMap.size !== oldRows.length || newMap.size !== newRows.length
+    || [...oldMap.keys()].some(name => !name || !newMap.has(name))
+    || [...newMap.keys()].some(name => typeof name !== 'string' || !name)) return null;
+  return [...newMap.keys()].filter(name => !isDeepStrictEqual(newMap.get(name), oldMap.get(name)));
+}
+
+const HARNESS = '@mehul0810/agent-harness';
+export function isPinOnlyUpgrade(before, after) {
+  const picked = item => {
+    const pkg = structuredClone(item.pkg);
+    const lock = structuredClone(item.lock);
+    const pin = pkg.devDependencies[HARNESS];
+    const entry = lock.packages[`node_modules/${HARNESS}`];
+    if (entry?.resolved !== pin || lock.packages[''].devDependencies[HARNESS] !== pin
+      || !/^https:\/\/github\.com\/mehul0810\/agent-harness\/archive\/[a-f0-9]{40}\.tar\.gz$/.test(pin)) throw new Error('invalid harness pin');
+    delete pkg.devDependencies[HARNESS];
+    delete lock.packages[''].devDependencies[HARNESS];
+    delete lock.packages[`node_modules/${HARNESS}`];
+    return { pin, pkg, lock };
+  };
+  try {
+    const a = picked(before), b = picked(after);
+    return a.pin !== b.pin && isDeepStrictEqual(a.pkg, b.pkg) && isDeepStrictEqual(a.lock, b.lock);
+  } catch { return false; }
+}
+
+export function planBaselines(manifest, changedPaths, { semanticConfig = null, registryRows = null, verifiedPinOnly = false } = {}) {
   if (manifest?.schemaVersion !== 2 || !Array.isArray(manifest.baselines)) throw new Error('invalid behavior baseline manifest');
   if (!Array.isArray(changedPaths) || !changedPaths.length) throw new Error('at least one changed path is required');
   const paths = [...new Set(changedPaths.map(safeRepoPath))].sort();
   const allInputs = paths.filter((file) => GLOBAL_INPUTS.has(file)
+    && !(verifiedPinOnly && ['package.json', 'package-lock.json'].includes(file))
+    && !(file === REGISTRY && registryRows !== null)
     && !(file === CONFIG_PATH && semanticConfig?.safe === true));
   const all = new Set(allInputs.length ? manifest.baselines.map((b) => b.name) : []);
+  if (paths.includes(REGISTRY)) for (const name of registryRows ?? []) all.add(name);
   const dependencies = new Map();
   for (const baseline of manifest.baselines) {
     if (typeof baseline.name !== 'string' || !baseline.name || !Array.isArray(baseline.requiredChecks)
@@ -352,6 +392,38 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         }
         manifest = committedManifest;
       } else manifest = readJson(path.join(rootDefault, 'skill-evals/behavior-baselines.json'));
+      let registryRows = null;
+      let verifiedPinOnly = false;
+      if (opts.base && changed.includes(REGISTRY) && !(opts.file ?? []).includes(REGISTRY)) {
+        try {
+          const { execFileSync } = await import('node:child_process');
+          const mergeBase = execFileSync('git', ['merge-base', opts.base, opts.head ?? 'HEAD'], { cwd: rootDefault, encoding: 'utf8' }).trim();
+          const before = execFileSync('git', ['show', `${mergeBase}:${REGISTRY}`], { cwd: rootDefault, encoding: 'utf8' });
+          const oldManifest = JSON.parse(before);
+          registryRows = changedBaselineRows(oldManifest, manifest);
+          // Reuse current evidence only on the exact clean, lockfile-verified head.
+          const git = (...args) => execFileSync('git', args, { cwd: rootDefault, encoding: 'utf8' });
+          const head = opts.head ?? 'HEAD';
+          if (!opts.file?.length && changed.includes('package.json') && changed.includes('package-lock.json')
+            && git('rev-parse', head).trim() === git('rev-parse', 'HEAD').trim()
+            && !git('status', '--porcelain').trim()) {
+            const readPin = ref => ({ pkg: JSON.parse(git('show', `${ref}:package.json`)),
+              lock: JSON.parse(git('show', `${ref}:package-lock.json`)) });
+            if (isPinOnlyUpgrade(readPin(mergeBase), readPin(head))) {
+              const { auditBehaviorEvidence } = await import('./behavior-evidence-audit.mjs');
+              const { verify } = await import('./verify-installed-harness.mjs');
+              verify(fs.realpathSync(rootDefault));
+              if (!auditBehaviorEvidence().errors.length) {
+                const comparable = { ...manifest, harnessRevision: oldManifest.harnessRevision,
+                  harnessCompatibility: oldManifest.harnessCompatibility };
+                if (!Object.hasOwn(oldManifest, 'harnessCompatibility')) delete comparable.harnessCompatibility;
+                registryRows = changedBaselineRows(oldManifest, comparable);
+                verifiedPinOnly = registryRows !== null;
+              }
+            }
+          }
+        } catch { /* Unknown registry changes keep the global selection. */ }
+      }
       let semanticConfig = null;
       if (opts.base && changed.includes(CONFIG_PATH) && !(opts.file ?? []).includes(CONFIG_PATH)) {
         try {
@@ -365,7 +437,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
           semanticConfig = { safe: false, reason: `config comparison unavailable: ${error.message}` };
         }
       }
-      const output = planBaselines(manifest, changed, { semanticConfig });
+      const output = planBaselines(manifest, changed, { semanticConfig, registryRows, verifiedPinOnly });
       console.log(JSON.stringify(output, null, 2));
     } else if (mode === 'preflight' && opts.receipt) {
       const result = preflightReceipt(rootDefault, readJson(path.resolve(rootDefault, opts.receipt)), { requireGrade: opts.requireGrade });

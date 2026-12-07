@@ -237,38 +237,7 @@ validate_skill() {
 }
 
 ensure_link() {
-  local target_root="$1"
-  local skill_dir="$2"
-  local skill_name link_path
-  skill_name="$(basename "$skill_dir")"
-  link_path="$target_root/$skill_name"
-
-  mkdir -p "$target_root"
-
-  if [ -L "$link_path" ]; then
-    local current
-    current="$(readlink "$link_path")"
-    if [ "$current" = "$skill_dir" ]; then
-      echo "ok: $link_path -> $skill_dir"
-      return 0
-    fi
-    if [ "$force" -ne 1 ]; then
-      echo "incorrect symlink, skipped: $link_path -> $current (use --force to repoint)" >&2
-      return 1
-    fi
-    unlink "$link_path"
-    ln -s "$skill_dir" "$link_path"
-    echo "updated: $link_path -> $skill_dir"
-    return 0
-  fi
-
-  if [ -e "$link_path" ]; then
-    echo "exists and is not a symlink, preserved: $link_path" >&2
-    return 1
-  fi
-
-  ln -s "$skill_dir" "$link_path"
-  echo "created: $link_path -> $skill_dir"
+  ensure_named_link "$1" "${2##*/}" "$2"
 }
 
 ensure_named_link() {
@@ -290,8 +259,19 @@ ensure_named_link() {
       echo "incorrect symlink, skipped: $link_path -> $current (use --force to repoint)" >&2
       return 1
     fi
-    unlink "$link_path"
-    ln -s "$source_dir" "$link_path"
+    python3 - "$source_dir" "$link_path" "$current" <<'PY'
+import os
+import sys
+import tempfile
+
+source, target, previous = sys.argv[1:]
+with tempfile.TemporaryDirectory(prefix=".skill-link-", dir=os.path.dirname(target)) as stage:
+    candidate = os.path.join(stage, "link")
+    os.symlink(source, candidate)
+    if not os.path.islink(target) or os.readlink(target) != previous:
+        raise SystemExit("Skill link changed during installation; retry after review")
+    os.replace(candidate, target)
+PY
     echo "updated: $link_path -> $source_dir"
     return 0
   fi
@@ -417,6 +397,9 @@ for root in "$codex_skills_dir" "$claude_skills_dir"; do
 done
 
 preflight_antigravity "$@"
+if [ "$force" -eq 1 ]; then
+  command -v python3 >/dev/null || { echo "Python 3 is required for atomic --force link replacement" >&2; exit 1; }
+fi
 
 echo "repo root: $repo_root"
 echo "codex skills: $codex_skills_dir"
@@ -429,7 +412,18 @@ for skill_dir in "${skill_dirs[@]}"; do
   echo "valid: $(basename "$skill_dir")"
 done
 
+install_stage=Antigravity
+completed_stages=none
+report_install_failure() {
+  local status="$?"
+  if [ "$status" -ne 0 ]; then
+    printf 'Install stopped during %s; completed stages: %s. Partial changes may remain. Fix the reported error and rerun the same command.\n' "$install_stage" "$completed_stages" >&2
+  fi
+}
+trap report_install_failure EXIT
 sync_antigravity "$@"
+completed_stages=Antigravity
+install_stage=Codex
 
 echo
 echo "== Symlink Codex =="
@@ -438,12 +432,16 @@ for skill_dir in "${skill_dirs[@]}"; do
 done
 
 echo
+completed_stages="Antigravity, Codex"
+install_stage=Claude
 echo "== Symlink Claude =="
 for skill_dir in "${skill_dirs[@]}"; do
   ensure_link "$claude_skills_dir" "$skill_dir"
 done
 
 echo
+completed_stages="Antigravity, Codex, Claude"
+install_stage=dependencies
 echo "== Symlink Shared References =="
 ensure_named_link "$codex_skills_dir" "shared" "$repo_root/shared"
 ensure_named_link "$claude_skills_dir" "shared" "$repo_root/shared"
@@ -462,6 +460,8 @@ for root in "$codex_skills_dir" "$claude_skills_dir"; do
   done
 done
 
+completed_stages="Antigravity, Codex, Claude, dependencies"
+install_stage="design defaults"
 if [ "$design_defaults" -eq 1 ]; then
   echo
   echo "== Activate Global Design Defaults =="

@@ -4,7 +4,7 @@ Give your coding agent a specific job: build a WordPress plugin, draw how a syst
 
 ## Quick Start
 
-Use one kept checkout for Codex, Claude Code, and optionally Antigravity. Codex and Claude links need Git and Bash. Reading or syncing an existing Antigravity manifest also needs Python 3 (standard library only). You do not need npm to install skills.
+Use one kept checkout for Codex, Claude Code, and optionally Antigravity. Codex and Claude links need Git and Bash. Reading or syncing an existing Antigravity manifest, or replacing an existing link with --force, also needs Python 3 (standard library only). You do not need npm to install skills.
 
 1. Clone the repository into a location you intend to keep. The installer makes symlinks to this checkout, so moving or deleting it breaks them.
 
