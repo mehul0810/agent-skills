@@ -4,7 +4,7 @@ An actual walkthrough is continuous footage of the real app responding to input.
 
 ## Direct The Take
 
-Take card: **build/role/viewport/fixture | starting screen | viewer's question | visible action | result/hold | stop before**. Example: compare the proofs, drag the divider to inspect the paper, hold on "Not sent." No permission to send is implied.
+Take card: **build/role/viewport/fixture | starting screen | viewer's question | visible action | result/hold | stop before**. In a paper plan include an actual natural line and a concrete starting hold, not merely "pace naturally": say "Let's compare these proofs before we send anything," drag the divider, then hold on "Not sent" for two seconds and adjust after playback at the target viewing size. No permission to send is implied.
 
 Rehearse off-record. Start at the task, not login. Show the approach, press, action and release; hold on the consequence. Film the real gesture the task calls for: a shape growing during a drag, a list moving under a scroll, letters appearing as typed, or keyboard focus reaching a control. Don't add filler movement to a simple click. The default recording cue follows actual browser input; it is not the hardware cursor. Use `--no-pointer` for undecorated footage. Never animate a cursor afterward to imply a gesture. Keep meaningful waits and use ordinary language ("We're checking the proof, not sending it").
 

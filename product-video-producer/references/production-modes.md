@@ -6,19 +6,19 @@ Choose mode(s) from the requested outcome, not a formula. Main-skill truth, righ
 
 Match the opening to its placement. **Cold open:** show the question or result the film pays off. **Series ident:** preserve the approved mark, timing and handoff into shot one. **Silent event loop:** make the idea readable mid-cycle and check the last-to-first seam. A logo-first ident can be right; a tutorial need not start with one. [YouTube's intro metric](https://support.google.com/youtube/answer/9314415) is not a prescribed bumper length.
 
-Give motion a verb and a physical rule. In a printmaking opener, a registration line aligns two ink plates, settles on the title, then match-cuts to the press edge. In an explainer that line could split to show two paths. Block poses and holds in a rough animatic. Adjust spacing or the [speed curve](https://helpx.adobe.com/after-effects/desktop/animate-in-after-effects/speed-between-keyframes/speed.html) where weight or direction changes. Preview through the handoff. If the effect hides the point, cut.
+Give motion a verb and a physical rule. A registration line can align two ink plates, settle on the title, then match-cut to the press edge. Block poses and holds in an animatic; adjust spacing or [speed curves](https://helpx.adobe.com/after-effects/desktop/animate-in-after-effects/speed-between-keyframes/speed.html) where weight changes. Preview the handoff; cut effects that hide the point.
 
 ## Cinematic Film
 
-For story-led film, define encounter, change and lasting image/sound. Flexible treatment arc, not a required three-act structure. Give each shot job, subject, composition, duration and transition; motivate camera/light from subject or reveal, otherwise hold still. Never imply unverified state.
+Define encounter, change and lasting image or sound (not a required three-act structure). Give each shot a purpose, composition, duration and transition. Motivate camera/light from the subject or reveal; otherwise hold still. Never imply unverified state.
 
-Use sound motifs only to connect scenes or signal change; identify source/license and evolution, and allow silence. Do not cue every cut or imply nonexistent action. Check sync, dialogue and full mix in playback.
+Write the treatment now: show specific shot subjects and timed reveals, what each movement or lighting change lets viewers learn, and how a licensed motif changes between beats. Example: hold wide to establish a real object, rack focus onto its verified change, then reprise the opening sound only at the payoff. Check sync and mix in playback.
 
 ## Instructional Walkthrough
 
 Identify learner goal/prerequisites; capture verified start state with build, role, viewport and sanitized fixture. Map actions to visible results and reliable success checks. Name confirmation source when results are absent or mark unverified. Match labels to build.
 
-Pace one action at a time: park the cursor on the named control, finish that spoken instruction before clicking, then hold on the result long enough to read it. Explain visual-only changes. Preserve meaningful waits, choices, warnings and recovery; label skips. Verify a learner can start, follow and confirm completion. Clean footage alone proves neither a repeatable task nor accessibility conformance.
+Write one beat per action: starting state, named control, ordinary spoken line, cursor pause, action, visible result and a timed reading hold to verify in playback. Explain visual-only prerequisites and finish that spoken instruction before clicking. Preserve meaningful waits, choices, warnings and recovery; label skips. Show failure branches. Verify learner start, reproduction and finish, not just footage or metadata.
 
 ## Product Demo Or Walkthrough?
 
@@ -32,7 +32,7 @@ See [TechSmith's screen-state storyboard](https://www.techsmith.com/blog/how-to-
 
 ## Optional Advanced Motion
 
-Before masking, tracking, compositing or depth, check source media and tool feasibility (resolution, blur, occlusion, edges, camera, lighting, output), likely failure and simpler fallback. Inspect masks through occlusion; tracking through exits/blur/light changes; composite perspective/contact/grain/exposure/motion; depth geometry and invented parallax. Test representative range. Without actual render/playback validation, call it a proposal. Never fabricate UI or product copy.
+Before advanced motion, check source media and tool feasibility: resolution, blur, occlusion, edges, camera, light, output and simpler fallback. Test masks through occlusion, tracking through exits or lighting changes, compositing for perspective/contact/grain/exposure/motion, and depth for invented parallax. Render and play a representative range; without that, call it a proposal. Never fabricate product UI or copy.
 
 ### Subject-Led 3D
 
@@ -42,6 +42,6 @@ Choose camera, materials, lighting, motion and sound for this subject. Scientifi
 
 ## Editable Handoff, When Requested
 
-Provide native project or identified interchange package, editor/version and dependencies. Reopen it in the intended editor, relink media and render representative range. Include fonts/licensed assets only if transferable, plus settings and needed/requested stems; state dependency/license limits.
+Provide the native project or identified interchange package, editor/version and dependencies. Reopen it in the intended editor, relink media and render a representative range. Transfer only licensed fonts/assets; include settings and requested stems.
 
 Partial timelines, missing-media screenshots, exported masters or unreopened projects do not prove editable handoff. State unavailable editor/dependency gaps. A review-render request does not imply editable handoff.

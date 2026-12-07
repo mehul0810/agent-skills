@@ -30,6 +30,8 @@ For YouTube SDR delivery, live-verify the official encoding table and use the hi
 
 An intentional poster is an internal/embed still from the approved video. A YouTube thumbnail is external promise packaging: truthful, high-resolution, mobile-legible, brand-specific, and visually complementary to the title rather than a duplicate sentence. Keep Shorts selected-frame behavior separate from long-form custom-thumbnail handling.
 
+In a long-form plus Short handoff, list the poster, the long-form title/custom-thumbnail treatment, and the Short's selected-frame treatment separately; do not imply one still or upload control works for all three.
+
 ## Rights, Accessibility, And Disclosure
 
 - Deliver human-reviewed timed captions with speaker changes and meaningful non-speech audio. Provide a transcript and visual-equivalence/audio-description decision when essential UI or visual information is not conveyed by narration.
@@ -64,7 +66,7 @@ Starting, stopping, or applying a live title/thumbnail experiment changes public
 
 After publication, use sufficient evidence rather than taste:
 
-- Check whether title/thumbnail expectation matches the opening, key retention moments, dips/spikes, traffic source, and conversion evidence.
+- On low impressions keep the edit and channel unchanged; ask for traffic source, opening-expectation match, retention and conversion evidence before proposing one test. Never adopt a title or edit rule from one video's result.
 - For Shorts, prefer engaged-view and stayed-to-watch signals over raw view count alone when those metrics are available.
 - Propose YouTube's native title/thumbnail tests for eligible long-form work when useful; it evaluates watch time, not click-through rate alone. Do not activate or apply a test without explicit owner approval.
 - Record the observation, sample window, hypothesis, one variable to test, expected signal, result, and next decision. Do not redesign from low-sample noise or silently mutate the reusable skill from one video's performance.

@@ -48,7 +48,7 @@ Derive arc from subject, not a fixed intro/reveal/CTA. Science, material studies
 - Prefer approved SVG logos/licensed fonts; raster logos need alpha, adequate resolution and light/dark edge checks.
 - Treat a white rectangle behind a logo as a defect unless specified by brand.
 - Do not generate exact logos, UI screenshots, wordmarks, or readable product copy. Generate supporting scenes/textures separately and composite governed assets afterward.
-- For generated sequences approve a representative style frame before motion; then lock identity, palette, lighting, camera language, aspect ratio and reproducibility inputs. Check temporal consistency, geometry, unwanted text/watermarks and artifacts before compositing governed assets.
+- For generated sequences approve a representative style frame before motion; pin source/prompt revision, generator version/settings, seed when supported, aspect, palette, lighting, subject and camera. Compare every supplied shot with the reference at its logged shot ID/timecode, reporting observed changes. Inspect rendered stills when available; markup is not decoded imagery, and neither proves motion/audio.
 - Capture UI from verified build; identify version/environment. If unavailable/unreleased, use conceptual shapes without browser chrome, controls or interactions implying shipped UI.
 - Use sanitized deterministic fixture data; hide secrets, personal/customer data, internal URLs, test credentials and notifications. Record actor/role, version, viewport, fixture and date. Obtain likeness/voice consent.
 - For camera/voice capture lock controlled exposure, white balance, and frame rate; capture clean dialogue/room tone; plan framing/eyeline/background; obtain talent, voice and location releases.
@@ -68,6 +68,8 @@ Choose visual language by subject, audience and genre. Do not inherit rings, met
 Do not promise first-render perfection. For new direction, prove 5-10 seconds combining typography, product evidence, transition and sound. Reuse approved direction without ceremony; resolve missing assets/claims, never invent UI.
 
 Motion sheet: alignment, safe areas, type, palette, focal hierarchy, camera/depth, poses and audio. Define visible change without words. Entrance plus static card is not motion-led storytelling; reading stillness is valid.
+
+For a requested visual script, deliver populated beats: interval, exact screen/spoken copy or none, persistent object ID, state before/action/after, animated property and starting/ending poses or path, explicit hold length, same-object handoff or motivated cut, and a cue tied to a visible event. Mark conceptual placeholders when product assets are absent.
 
 - Preserve continuity: retain object IDs, focal anchor, scale and direction across handoffs. Specify poses/overlap; match position and velocity for continuing motion or justify cut. Avoid arbitrary zooms and unreadable UI perspective.
 - Shape acceleration/deceleration/settling; linear is for constant speed. Overshoot, springs, blur and parallax are optional. Inspect in-betweens for collisions, speed jumps and warped text; frame rate alone proves no smoothness. Keep reading holds stable.

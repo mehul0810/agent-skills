@@ -37,13 +37,17 @@ Produce:
 
 Manifest binds identity, lineage, storyboard, toolchain, profile, provenance, claims, hashes, accessibility, approval receipt and gaps; paths are project-root relative. Draft checks may inspect metadata only. Acceptance runs `../scripts/validate-video-manifest.mjs --verify-files --verify-media` with independent job/project/root, source/project, sequence, timeline, dirty-state, artifact and approval-owner identity. Pass `--expected-*`, including `--expected-artifact-sha256`; copied values are not independent proof.
 
+In a review-only answer, still state the complete chain: frozen source and asset hashes, approved timeline, tool/version/command and output profile, live probe of the exact path and hash, and the independent expected reviewer and decision bound to that candidate. Storyboard approval authorizes rendering its scope; it is not approval of the resulting master. State missing evidence instead of reducing the chain to file existence or metadata.
+
+For a mixed-source edit handoff, explicitly name the rough and fine cut versions, the assigned reviewer's picture lock, and how you will prove the master derives from the approved review and locked source-to-proxy map. Show this chain even when the production brief does not supply those records.
+
 ## Sound, Color, And Accessibility
 
 - Prioritize clear dialogue, perspective, clean edits, noise control, deliberate music/SFX, sync, mono and dynamics. Review headphones, laptop and mobile; platform enhancement cannot rescue mix.
 - Color-manage; inspect scopes/displays. Never relabel SDR/P3 as HDR or apply LUTs without source/output interpretation.
 - Human-review caption wording, timing, line breaks, speakers and meaningful non-speech cues. Never rely on auto-captions as final proof.
 - For WCAG 2.2 AA prerecorded synchronized video, convey important visuals in audio or add integrated narration/audio description (`1.2.5`); a descriptive transcript alone is not a substitute. Provide prerecorded (`1.2.2`) and applicable live captions (`1.2.4`). Record destination, visual coverage and manual evidence.
-- For an embedded demo, check the actual player: can a viewer read the captions and UI at phone size, hear speech over music/effects, operate controls and choose a still/reduced-motion alternative to autoplay? Check flash limits. A transcript does not answer these questions.
+- For an accessibility review or its proposed acceptance plan, explicitly list phone-size caption/UI readability, speech-to-music/effects balance, operable controls, reduced-motion/still alternative to autoplay and flash limits. Verify on the actual player; no transcript proves these checks. Separate the plan from conformance evidence.
 - Locale variants preserve separate text, caption, and audio tracks plus locale UI identification; check expansion, glyph/RTL, pronunciation, timing and crop safety.
 
 ## QA Gate
