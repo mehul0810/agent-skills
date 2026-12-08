@@ -12,6 +12,10 @@ import { safeReadFile, listRegularFiles } from './bounded-files.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const realManifest = JSON.parse(fs.readFileSync(path.join(repoRoot, 'skill-evals/behavior-baselines.json')));
+for (const file of ['wp-expert/references/woocommerce-commerce-engineering.md',
+  'wp-expert/references/test-coverage-discipline.md', 'wp-contributor/references/standards-docs-props.md']) {
+  assert.ok(planBaselines(realManifest, [file]).supplementalScenarios.includes('skill-evals/cases/wp-community-workflows'));
+}
 for (const file of ['wp-site-expert/SKILL.md', 'shared/references/visual-to-wordpress-implementation.md',
   'skill-evals/cases/native-editor-attribution/artifacts/observations.json']) {
   assert.ok(planBaselines(realManifest, [file]).supplementalScenarios.includes('skill-evals/cases/native-editor-attribution'));

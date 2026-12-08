@@ -123,6 +123,12 @@ Expected coverage: REST permission test for unauthenticated, subscriber/wrong-ow
 - Do not chase coverage percentage while leaving security, migration, cache, and permission risks untested.
 - Do not mark work complete because tests were added if the relevant behavior was not actually asserted.
 
+## Optional Mutation Check
+
+When a consequential authorization, escaping, retry or payment branch has tests but assertion strength is uncertain, consider a bounded mutation check before declaring the tests effective. First run the selected suite unmutated in a disposable checkout with isolated test data; record the command and require it to pass before mutating. Use the project's existing supported setup with a small scope and resource limit. Do not install a new engine or change CI thresholds merely to obtain a score. If a mutation runner is unavailable, use a safe known-bad control where feasible and report mutation testing as not run.
+
+Verify that the selected files and tests are instrumented, mutations actually execute, and at least one intentional change is detected for the expected assertion. Triage surviving and uncovered mutations, equivalent changes, timeouts and runner errors separately. A timeout or error is not evidence that a security assertion caught the mutation, even when a tool counts it as a kill; a no-mutation or misconfigured run is inconclusive. Strengthen a missing behavioral assertion and rerun the relevant test rather than masking the mutant. Report the target, tool/configuration, outcomes and limits, not a blanket security or test-quality certification. See [Infection's timeout and debugging guidance](https://infection.github.io/guide/command-line-options.html#with-timeouts).
+
 ## Completion Standard
 
 Before saying work is done:

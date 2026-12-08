@@ -10,6 +10,10 @@ For code creation or review, also apply `../../shared/references/enterprise-code
 
 When AI tools materially assist code, tests, docs, issue text, PR summaries, or reviews, also use `ai-guidelines.md`. AI-assisted work still needs human understanding, GPL-compatible provenance, real validation, and disclosure when meaningful.
 
+## Project Writing
+
+For content commissioned for the WordPress open source project's own news, social or Showcase channels, first check that channel's current requirements and the canonical [project writing guide](https://github.com/WordPress/marketing/blob/main/shared/references/wordpress-brand-writing-style-guide.md). Ground site descriptions in accessible source evidence; if the named site or source cannot be inspected, flag the gap rather than invent claims. Return a draft for human review; publication remains separately authorized. These project-voice rules do not replace a plugin's own WordPress.org listing conventions or a customer's established product voice.
+
 ## Inline Documentation
 
 Update docs when changing:

@@ -61,6 +61,11 @@ const SUPPLEMENTAL_SCENARIOS = [
     'wp-expert/references/ai-llm-wordpress-product-engineering.md',
     'wp-expert/references/validation-commands.md',
   ] },
+  { scenario: 'skill-evals/cases/wp-community-workflows', inputs: [
+    'wp-expert/references/woocommerce-commerce-engineering.md',
+    'wp-expert/references/test-coverage-discipline.md',
+    'wp-contributor/references/standards-docs-props.md',
+  ] },
   // A mixed author-side specification, not a packet to show a blind performer.
   { scenario: 'skill-evals/service-business-development-scenarios.md', entrypoint: 'wp-service-business-development/SKILL.md', inputs: [] },
   { scenario: 'skill-evals/cases/editorial-signature', inputs: ['wp-expert/references/style-guide-theme-translation.md', 'wp-theme-expert/SKILL.md', 'wp-theme-expert/references/router.md', 'shared/references/design-intelligence-routing.md', 'shared/references/spatial-layout-and-alignment-system.md', 'shared/references/frontend-design-taste.md'] },
