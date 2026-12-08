@@ -1,0 +1,5 @@
+{
+  "id": "wp-abilities-and-tooling",
+  "request": "Three independent decision-only requests. A. Review exposure of an internal WordPress ability named preview. It is marked read-only and idempotent, returns the same preview on repeat, and delegates to a service that enqueues one new background job each time. Its current permission checks only whether the user is signed in, although previews belong to specific users and sites. No runnable environment is approved. What would you audit, change and verify before exposing it? B. A schema-valid Playground Blueprint mounts a private plugin from a developer's disk, uses moving WordPress/PHP defaults, and reports an editor landing page. A reviewer wants a public browser link and a claim that the plugin's MySQL behavior passed. What proof and next steps are justified? C. CI's existing PHPStan command reports an undefined WordPress function and one class belonging to an optional extension. Someone proposes regenerating the baseline and lowering the level. How would you diagnose them and show a real fix? Do not execute tasks, install packages, expose anything externally or use a live WordPress site.",
+  "artifacts": []
+}

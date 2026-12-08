@@ -63,6 +63,14 @@ composer phpstan
 
 Run only scripts that exist in `composer.json` or project docs. Do not introduce dependency updates unless needed.
 
+For PHPStan failures, identify the exact command and loaded config/includes, baseline, PHP target, stubs and autoload inputs before changing code. Missing WordPress symbols suggest an analysis setup problem; distinguish missing Core stubs from optional plugin classes or a real type mismatch. Reuse the project's dev-only stubs/extension, scope any new workaround to the specific missing boundary, and rerun the same entrypoint. Do not regenerate the baseline, lower the level or blanket-ignore diagnostics to get a pass. [Upstream PHPStan workflow](https://github.com/WordPress/agent-skills/tree/2410a9f/skills/wp-phpstan).
+
+## Playground Blueprint Proof
+
+Treat Blueprint authoring, runtime verification and sharing as separate tasks. Validate the exact JSON against the target [Blueprint schema](https://playground.wordpress.net/blueprint-schema.json), review ordered steps, network resources and PHP/SQL or filesystem effects before execution, and record which WordPress/PHP versions, dependencies and fixtures actually ran. Pin versions and resource identity for reproducible proof; use sanitized, task-owned data and verify the expected state in a disposable target, not just the schema or landing-page response.
+
+Use local Playground CLI with an authorized mount when the artifact is local; a browser/share-link run cannot read the developer's filesystem. Never move private code or fixtures to a public URL to make the link work. Check the destination landing state separately when authorized to share. Playground is not MySQL, a persistent installation, or a production-stack proxy: route database-, extension-, or server-specific assertions to an approved matching runner. Follow the existing proof-environment lifecycle and mark unavailable behavior unverified. [Upstream Playground workflow](https://github.com/WordPress/agent-skills/tree/2410a9f/skills/wp-playground).
+
 ## Test Coverage Discipline
 
 For implementation and PR work, use `test-coverage-discipline.md` to decide whether the change needs new or updated tests. Prefer existing project scripts first:

@@ -35,6 +35,14 @@ AI provider APIs change quickly. Verify current provider docs, model names, rate
 - Gate actions by actor and object ownership. AI features must not bypass WordPress capabilities.
 - For editor integrations, preserve autosaves, revisions, undo behavior, and explicit publish/update control.
 
+## Abilities Audit And Verification
+
+For an existing plugin, inventory REST routes and underlying services before proposing abilities. For each proposed operation record its purpose, source callback, capability and object/site scope, input/output schema, real side effects and intended exposure. Group by user intent, not one ability per route. Keep the audit a proposal until implementation is in scope; a discoverable ability or state-changing route is not automatically approved for tool or REST exposure.
+
+Trace the execute callback through delegated services and hooks. A read-only annotation does not enforce read-only execution: inspect durable writes, scheduled jobs, outbound requests and destructive effects. Verify idempotency independently by checking whether repeating the same input adds any effect; identical return values prove nothing about saved state or queued work. Correct misleading metadata or behavior before exposing it. An ability's execution permission still needs role, site and per-object checks.
+
+Separate static findings from observed runtime results. In an authorized disposable fixture, enumerate actual registrations after bootstrap, check valid and invalid schemas, exercise allowed and denied actors (including the wrong object/site), check side effects and repeat an idempotent operation against clean state. Report runtime rows unverified when no authorized environment exists; never probe write-capable abilities on live data just to verify an annotation. For version-specific semantics, consult the target Core and the upstream [Abilities verification workflow](https://github.com/WordPress/agent-skills/tree/2410a9f/skills/wp-abilities-verify).
+
 ## Privacy And Safety
 
 - Treat prompts, uploaded files, selected post content, comments, customer data, order data, and model outputs as sensitive.
