@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from './check-agent-consumers.mjs';
 import { validationFingerprint } from './harness-runtime-fingerprint.mjs';
+import { runtimeDigest, verify } from './verify-installed-harness.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const checker = path.join(repo, 'scripts/check-agent-consumers.mjs');
@@ -29,7 +30,7 @@ function consumer(revision, { installed = true } = {}) {
   const root = path.join(temporary, `consumer-${++fixtures}`);
   const pin = `https://github.com/mehul0810/agent-harness/archive/${revision}.tar.gz`;
   write(root, 'package.json', { name: 'synthetic-consumer', devDependencies: { '@mehul0810/agent-harness': pin } });
-  write(root, 'package-lock.json', { packages: { [packagePath]: { resolved: pin, integrity: 'sha512-synthetic-fixture-only' } } });
+  write(root, 'package-lock.json', { lockfileVersion: 3, packages: { '': { devDependencies: { '@mehul0810/agent-harness': pin } }, [packagePath]: { resolved: pin, integrity: 'sha512-synthetic-fixture-only' } } });
   write(root, 'agent-harness.config.json', { schemaVersion: 1, projectRoot: '.', requiredFiles: [], requiredPhrases: [], routeBudgets: [], scenarios: [] });
   if (installed) fs.cpSync(path.join(repo, packagePath), path.join(root, packagePath), { recursive: true });
   return root;
@@ -93,6 +94,29 @@ try {
   assert.equal(mismatch.installed.status, 'fingerprinted', 'installed inventory is separate from pin/lock validity');
   assert.equal(mismatch.localValidation.status, 'not-run');
   assert.match(mismatch.errors.join('\n'), /pin\/lock\/integrity mismatch/);
+
+  // The root and resolved npm lock entries must agree with the package declaration.
+  for (const change of ['missing-root', 'different-root', 'different-origin']) {
+    const mismatched = consumer(pin);
+    const pkg = JSON.parse(fs.readFileSync(path.join(mismatched, 'package.json')));
+    const data = JSON.parse(fs.readFileSync(path.join(mismatched, 'package-lock.json')));
+    if (change === 'missing-root') delete data.packages[''];
+    if (change === 'different-root') data.packages[''].devDependencies['@mehul0810/agent-harness'] = data.packages[''].devDependencies['@mehul0810/agent-harness'].replace(pin, 'a'.repeat(40));
+    if (change === 'different-origin') {
+      const incorrect = pkg.devDependencies['@mehul0810/agent-harness'].replace('github.com/mehul0810', 'example.com/other');
+      pkg.devDependencies['@mehul0810/agent-harness'] = incorrect;
+      data.packages[''].devDependencies['@mehul0810/agent-harness'] = incorrect;
+      data.packages[packagePath].resolved = incorrect;
+      write(mismatched, 'package.json', pkg);
+    }
+    write(mismatched, 'contracts/installed-harness.json', { revision: pin, integrity: data.packages[packagePath].integrity,
+      runtimeSha256: runtimeDigest(path.join(mismatched, packagePath)) });
+    write(mismatched, 'blender-realistic-modeling/scripts/delivery_receipt.py',
+      fs.readFileSync(path.join(mismatched, packagePath, 'portable/delivery_receipt.py'), 'utf8'));
+    write(mismatched, 'package-lock.json', data);
+    assert.equal(run(mismatched, [], 1).consumers[0].declaration.status, 'mismatch', change);
+    assert.throws(() => verify(mismatched), /Harness pin\/lock\/integrity mismatch/, change);
+  }
 
   const contractRoot = consumer(pin);
   write(contractRoot, 'contracts/agent-system.compatibility.json', { validation: { harness_commit: newer } });

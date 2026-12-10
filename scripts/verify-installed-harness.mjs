@@ -8,6 +8,20 @@ const name = '@mehul0810/agent-harness';
 const dependency = `node_modules/${name}`;
 const surfaces = ['bin', 'src', 'schemas', 'portable', 'contracts', 'package.json'];
 
+export function verifyHarnessDeclaration(pkg, lockfile) {
+  const declared = pkg?.devDependencies?.[name];
+  const revision = typeof declared === 'string'
+    ? /^https:\/\/github\.com\/mehul0810\/agent-harness\/archive\/([a-f0-9]{40})\.tar\.gz$/.exec(declared)?.[1]
+    : undefined;
+  const packages = lockfile?.packages;
+  const resolved = packages?.[dependency];
+  if (!revision || packages?.['']?.devDependencies?.[name] !== declared ||
+      resolved?.resolved !== declared || typeof resolved.integrity !== 'string' || !resolved.integrity) {
+    throw new Error('Harness pin/lock/integrity mismatch');
+  }
+  return { revision, integrity: resolved.integrity };
+}
+
 export function runtimeDigest(root) {
   const digest = crypto.createHash('sha256');
   function visit(relative) {
@@ -27,12 +41,9 @@ export function runtimeDigest(root) {
 
 export function verify(root) {
   const json = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
-  const declared = json('package.json').devDependencies[name];
-  const lock = json('package-lock.json').packages;
+  const { revision, integrity } = verifyHarnessDeclaration(json('package.json'), json('package-lock.json'));
   const receipt = json('contracts/installed-harness.json');
-  const revision = /^https:\/\/github\.com\/mehul0810\/agent-harness\/archive\/([a-f0-9]{40})\.tar\.gz$/.exec(declared)?.[1];
-  if (!revision || receipt.revision !== revision || lock[''].devDependencies[name] !== declared ||
-      lock[dependency]?.resolved !== declared || !receipt.integrity || lock[dependency]?.integrity !== receipt.integrity) {
+  if (receipt.revision !== revision || !receipt.integrity || integrity !== receipt.integrity) {
     throw new Error('Harness pin, lockfile and runtime receipt disagree');
   }
   if (runtimeDigest(path.join(root, dependency)) !== receipt.runtimeSha256) {

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { validationFingerprint } from './harness-runtime-fingerprint.mjs';
+import { verifyHarnessDeclaration } from './verify-installed-harness.mjs';
 
 const PACKAGE = '@mehul0810/agent-harness';
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -105,7 +106,7 @@ export function inspectConsumer(input, source = { status: 'unavailable' }) {
       lockResolved: locked?.resolved ?? null, lockIntegrity: locked?.integrity ?? null,
       sourceHeadMatchesPin: source.status === 'available' && revision ? source.revision === revision : null,
     };
-    if (!revision || locked?.resolved !== pin || typeof locked.integrity !== 'string' || !locked.integrity) throw new Error('Harness pin/lock/integrity mismatch');
+    revision = verifyHarnessDeclaration(pkg, lock).revision;
     const contract = 'contracts/agent-system.compatibility.json';
     if (fs.lstatSync(path.join(root, contract), { throwIfNoEntry: false }) && readJson(contract).validation?.harness_commit !== revision) throw new Error('Compatibility contract disagrees with lock');
     report.declaration.status = 'valid';
